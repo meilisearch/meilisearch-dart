@@ -40,6 +40,11 @@ get_faceting_settings_1: |-
 update_faceting_settings_1: "await client.index('books').updateFaceting(Faceting(\n        maxValuesPerFacet: 2,\n        sortFacetValuesBy: {\n          '*': FacetingSortTypes.alpha,\n          'genres': FacetingSortTypes.count\n        }));"
 reset_faceting_settings_1: |-
   await client.index('movies').resetFaceting();
+get_word_position_settings_1: |-
+  await client.index('movies').getWordPosition();
+update_word_position_settings_1: "await client\n    .index('books')\n    .updateWordPosition(const WordPosition(enabled: false));"
+reset_word_position_settings_1: |-
+  await client.index('movies').resetWordPosition();
 get_one_index_1: |-
   await client.getIndex('movies');
 list_all_indexes_1: |-

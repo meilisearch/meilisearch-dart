@@ -50,6 +50,7 @@ void main() {
                   'genres': FacetingSortTypes.alpha,
                 },
               ),
+              wordPosition: const WordPosition(enabled: false),
             ),
           )
           .waitFor(client: client);
@@ -80,6 +81,7 @@ void main() {
           containsPair('genres', FacetingSortTypes.alpha),
         ),
       );
+      expect(settings.wordPosition?.enabled, isFalse);
     });
 
     test('Reseting the settings', () async {
@@ -512,6 +514,54 @@ void main() {
         expect(
           afterResetFromSettings?.toMap(),
           equals(defaultFaceting.toMap()),
+        );
+      });
+    });
+
+    group('WordPosition', () {
+      const defaultWordPosition = WordPosition(enabled: true);
+
+      Future<WordPosition> doUpdate() async {
+        const toUpdate = WordPosition(enabled: false);
+        final response =
+            await index.updateWordPosition(toUpdate).waitFor(client: client);
+
+        expect(response.status, 'succeeded');
+        return toUpdate;
+      }
+
+      test('Get', () async {
+        final initial = await index.getWordPosition();
+        final initialFromSettings =
+            await index.getSettings().then((value) => value.wordPosition);
+
+        expect(initial.toMap(), initialFromSettings?.toMap());
+        expect(initial.toMap(), defaultWordPosition.toMap());
+      });
+
+      test('Update', () async {
+        final toUpdate = await doUpdate();
+
+        final afterUpdate = await index.getWordPosition();
+        final afterUpdateFromSettings =
+            await index.getSettings().then((value) => value.wordPosition);
+        expect(afterUpdateFromSettings?.toMap(), equals(toUpdate.toMap()));
+        expect(afterUpdate.toMap(), equals(toUpdate.toMap()));
+      });
+
+      test('Reset', () async {
+        await doUpdate();
+        final response =
+            await index.resetWordPosition().waitFor(client: client);
+
+        expect(response.status, 'succeeded');
+        final afterReset = await index.getWordPosition();
+        final afterResetFromSettings =
+            await index.getSettings().then((value) => value.wordPosition);
+        expect(afterReset.toMap(), equals(defaultWordPosition.toMap()));
+        expect(
+          afterResetFromSettings?.toMap(),
+          equals(defaultWordPosition.toMap()),
         );
       });
     });

@@ -152,6 +152,20 @@ void main() {
       await client.index('movies').resetFaceting();
       // #enddocregion
 
+      // #docregion get_word_position_settings_1
+      await client.index('movies').getWordPosition();
+      // #enddocregion
+
+      // #docregion update_word_position_settings_1
+      await client
+          .index('books')
+          .updateWordPosition(const WordPosition(enabled: false));
+      // #enddocregion
+
+      // #docregion reset_word_position_settings_1
+      await client.index('movies').resetWordPosition();
+      // #enddocregion
+
       // #docregion get_one_index_1
       await client.getIndex('movies');
       // #enddocregion

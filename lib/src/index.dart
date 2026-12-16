@@ -881,6 +881,39 @@ class MeiliSearchIndex {
   }
 
   //
+  // Word position endpoints
+  //
+
+  /// Get word position settings of the index.
+  @RequiredMeiliServerVersion('1.58.0')
+  Future<WordPosition> getWordPosition() async {
+    final response = await http.getMethod<Map<String, Object?>>(
+      '/indexes/$uid/settings/word-position',
+    );
+
+    return WordPosition.fromMap(response.data!);
+  }
+
+  /// Reset word position settings of the index.
+  @RequiredMeiliServerVersion('1.58.0')
+  Future<Task> resetWordPosition() async {
+    return await _getTask(
+      http.deleteMethod('/indexes/$uid/settings/word-position'),
+    );
+  }
+
+  /// Update word position settings of the index.
+  @RequiredMeiliServerVersion('1.58.0')
+  Future<Task> updateWordPosition(WordPosition wordPosition) async {
+    return await _getTask(
+      http.patchMethod(
+        '/indexes/$uid/settings/word-position',
+        data: wordPosition.toMap(),
+      ),
+    );
+  }
+
+  //
   // Stats endponts
   //
 
