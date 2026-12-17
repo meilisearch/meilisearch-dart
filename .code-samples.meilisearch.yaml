@@ -5,16 +5,16 @@
 facet_search_1: "await client.index('books').facetSearch(\n      FacetSearchQuery(\n        facetQuery: 'fiction',\n        facetName: 'genres',\n        filter: 'rating > 3',\n      ),\n    );"
 facet_search_2: "await client.index('books').updateFaceting(\n      Faceting(\n        sortFacetValuesBy: {\n          'genres': FacetingSortTypes.count,\n        },\n      ),\n    );"
 facet_search_3: "await client.index('books').facetSearch(\n      FacetSearchQuery(\n        facetQuery: 'c',\n        facetName: 'genres',\n      ),\n    );"
-get_documents_post_1: "await client.index('movies').getDocuments(\n      params: DocumentsQuery(\n        filterExpression: Meili.and([\n          'language'.toMeiliAttribute().eq('English'.toMeiliValue()),\n          Meili.and([\n            'rating'.toMeiliAttribute().gt(3.toMeiliValue()),\n            Meili.or([\n              'genres'.toMeiliAttribute().eq('Adventure'.toMeiliValue()),\n              'genres'.toMeiliAttribute().eq('Fiction'.toMeiliValue()),\n            ]),\n          ]),\n        ]),\n        fields: ['title', 'genres', 'rating', 'language'],\n        limit: 3,\n      ),\n    );"
+get_documents_post_1: "await client.index('books').getDocuments(\n      params: DocumentsQuery(\n        filterExpression: Meili.and([\n          'language'.toMeiliAttribute().eq('English'.toMeiliValue()),\n          Meili.and([\n            'rating'.toMeiliAttribute().gt(3.toMeiliValue()),\n            Meili.or([\n              'genres'.toMeiliAttribute().eq('Adventure'.toMeiliValue()),\n              'genres'.toMeiliAttribute().eq('Fiction'.toMeiliValue()),\n            ]),\n          ]),\n        ]),\n        fields: ['title', 'genres', 'rating', 'language'],\n        limit: 3,\n      ),\n    );"
 delete_documents_by_filter_1: "await client.index('movies').deleteDocuments(\n      DeleteDocumentsQuery(\n        filterExpression: Meili.or([\n          Meili.attr('genres').eq(Meili.value('action')),\n          Meili.attr('genres').eq(Meili.value('adventure')),\n        ]),\n      ),\n    );"
 get_documents_1: "await client.index('movies').getDocuments(\n      params: DocumentsQuery(\n        limit: 2,\n        filter: Meili.attr('genres').eq('action'.toMeiliValue()),\n      ),\n    );"
-multi_search_1: "await client.multiSearch(MultiSearchQuery(queries: [\n  IndexSearchQuery(query: 'pooh', indexUid: 'movies', limit: 5),\n  IndexSearchQuery(query: 'nemo', indexUid: 'movies', limit: 5),\n  IndexSearchQuery(query: 'us', indexUid: 'movies_ratings'),\n]));"
-faceted_search_update_settings_1: "await client\n    .index('movie_ratings')\n    .updateFilterableAttributes(['genres', 'rating', 'language']);"
-faceted_search_1: "await client\n    .index('books')\n    .search('', SearchQuery(facets: ['genres', 'rating', 'language']));"
+multi_search_1: "await client.multiSearch(MultiSearchQuery(queries: [\n  IndexSearchQuery(query: 'pooh', indexUid: 'movies', limit: 5),\n  IndexSearchQuery(query: 'nemo', indexUid: 'movies', limit: 5),\n  IndexSearchQuery(query: 'us', indexUid: 'movie_ratings'),\n]));"
+faceted_search_update_settings_1: "await client\n    .index('books')\n    .updateFilterableAttributes(['genres', 'rating', 'language']);"
+faceted_search_1: "await client.index('books').search(\n    'classic', SearchQuery(facets: ['genres', 'rating', 'language']));"
 filtering_guide_nested_1: "await client.index('movie_ratings').search(\n      'thriller',\n      SearchQuery(\n        filterExpression: Meili.gte(\n          \/\/or Meili.attr('rating.users')\n          \/\/or 'rating.users'.toMeiliAttribute()\n          Meili.attrFromParts(['rating', 'users']),\n          Meili.value(90),\n        ),\n      ),\n    );"
-sorting_guide_sort_nested_1: "await client\n    .index('movie_ratings')\n    .search('thriller', SearchQuery(sort: ['rating.users:asc']));"
+sorting_guide_sort_nested_1: "await client\n    .index('books')\n    .search('science fiction', SearchQuery(sort: ['rating.users:asc']));"
 async_guide_multiple_filters_1: "await client.getTasks(\n  params: TasksQuery(\n    indexUids: ['movies'],\n    types: ['documentAdditionOrUpdate', 'documentDeletion'],\n    statuses: ['processing'],\n  ),\n);"
-async_guide_filter_by_statuses_1: "await client.getTasks(\n  params: TasksQuery(\n    statuses: ['failed', 'canceled'],\n  ),\n);"
+async_guide_filter_by_statuses_1: "await client.getTasks(\n  params: TasksQuery(\n    statuses: ['failed'],\n  ),\n);"
 delete_tasks_1: |-
   await client.deleteTasks(params: DeleteTasksQuery(uids: [1, 2]));
 cancel_tasks_1: |-
@@ -23,23 +23,19 @@ swap_indexes_1: "await client.swapIndexes([\n  SwapIndex(['indexA', 'indexB']),\
 synonyms_guide_1: "await client.index('movies').updateSynonyms({\n  'great': ['fantastic'],\n  'fantastic': ['great'],\n});"
 date_guide_index_1: "\/\/import 'dart:io';\n\/\/import 'dart:convert';\nfinal json = await File('games.json').readAsString();\nawait client.index('games').addDocumentsJson(json);"
 date_guide_filterable_attributes_1: "await client\n    .index('games')\n    .updateFilterableAttributes(['release_timestamp']);"
-date_guide_filter_1: "await client.index('games').search(\n      '',\n      SearchQuery(\n        filterExpression: Meili.and([\n          Meili.gte(\n            'release_timestamp'.toMeiliAttribute(),\n            Meili.value(DateTime(2017, 12, 31, 23, 0)),\n          ),\n          Meili.lt(\n            'release_timestamp'.toMeiliAttribute(),\n            Meili.value(DateTime(2022, 12, 31, 23, 0)),\n          ),\n        ]),\n      ),\n    );"
+date_guide_filter_1: "await client.index('games').search(\n      '',\n      SearchQuery(\n        filterExpression: Meili.and([\n          Meili.gte(\n            'release_timestamp'.toMeiliAttribute(),\n            Meili.value(DateTime.utc(2017, 12, 31, 23, 0)),\n          ),\n          Meili.lt(\n            'release_timestamp'.toMeiliAttribute(),\n            Meili.value(DateTime.utc(2022, 12, 31, 23, 0)),\n          ),\n        ]),\n      ),\n    );"
 date_guide_sortable_attributes_1: "await client\n    .index('games')\n    .updateSortableAttributes(['release_timestamp']);"
 date_guide_sort_1: "await client\n    .index('games')\n    .search('', SearchQuery(sort: ['release_timestamp:desc']));"
 get_all_tasks_paginating_1: |-
   await client.getTasks(params: TasksQuery(limit: 2, from: 10));
 get_all_tasks_paginating_2: |-
   await client.getTasks(params: TasksQuery(limit: 2, from: 8));
-get_pagination_settings_1: |-
-  await client.index('movies').getPagination();
+get_pagination_settings_1: await client.index('books').getPagination();
 update_pagination_settings_1: "await client\n    .index('books')\n    .updatePagination(Pagination(maxTotalHits: 100));"
-reset_pagination_settings_1: |-
-  await client.index('movies').resetPagination();
-get_faceting_settings_1: |-
-  await client.index('movies').getFaceting();
+reset_pagination_settings_1: await client.index('books').resetPagination();
+get_faceting_settings_1: await client.index('books').getFaceting();
 update_faceting_settings_1: "await client.index('books').updateFaceting(Faceting(\n        maxValuesPerFacet: 2,\n        sortFacetValuesBy: {\n          '*': FacetingSortTypes.alpha,\n          'genres': FacetingSortTypes.count\n        }));"
-reset_faceting_settings_1: |-
-  await client.index('movies').resetFaceting();
+reset_faceting_settings_1: await client.index('books').resetFaceting();
 get_one_index_1: |-
   await client.getIndex('movies');
 list_all_indexes_1: |-
@@ -77,7 +73,7 @@ get_all_tasks_1: |-
   await client.getTasks();
 get_settings_1: |-
   await client.index('movies').getSettings();
-update_settings_1: "await client.index('movies').updateSettings(\n      IndexSettings(\n        rankingRules: [\n          'words',\n          'typo',\n          'proximity',\n          'attribute',\n          'sort',\n          'exactness',\n          'release_date:desc',\n          'rank:desc'\n        ],\n        distinctAttribute: 'movie_id',\n        searchableAttributes: ['title', 'overview', 'genres'],\n        displayedAttributes: [\n          'title',\n          'overview',\n          'genres',\n          'release_date'\n        ],\n        stopWords: ['the', 'a', 'an'],\n        sortableAttributes: ['title', 'release_date'],\n        synonyms: {\n          'wolverine': ['xmen', 'logan'],\n          'logan': ['wolverine'],\n        },\n      ),\n    );"
+update_settings_1: "await client.index('movies').updateSettings(\n      IndexSettings(\n        rankingRules: [\n          'words',\n          'typo',\n          'proximity',\n          'attributeRank',\n          'sort',\n          'wordPosition',\n          'exactness',\n          'release_date:desc',\n          'rank:desc'\n        ],\n        distinctAttribute: 'movie_id',\n        searchableAttributes: ['title', 'overview', 'genres'],\n        displayedAttributes: [\n          'title',\n          'overview',\n          'genres',\n          'release_date'\n        ],\n        stopWords: ['the', 'a', 'an'],\n        sortableAttributes: ['title', 'release_date'],\n        synonyms: {\n          'wolverine': ['xmen', 'logan'],\n          'logan': ['wolverine'],\n        },\n        typoTolerance: TypoTolerance(\n          minWordSizeForTypos: MinWordSizeForTypos(\n            oneTypo: 8,\n            twoTypos: 10,\n          ),\n          disableOnAttributes: ['title'],\n        ),\n        pagination: Pagination(maxTotalHits: 5000),\n        faceting: Faceting(maxValuesPerFacet: 200),\n      ),\n    );"
 reset_settings_1: |-
   await client.index('movies').resetSettings();
 get_synonyms_1: |-
@@ -87,13 +83,12 @@ reset_synonyms_1: |-
   await client.index('movies').resetSynonyms();
 get_stop_words_1: |-
   await client.index('movies').getStopWords();
-update_stop_words_1: |-
-  await client.index('movies').updateStopWords(['of', 'the', 'to']);
+update_stop_words_1: "await client.index('movies').updateStopWords(['the', 'of', 'to']);"
 reset_stop_words_1: |-
   await client.index('movies').resetStopWords();
 get_ranking_rules_1: |-
   await client.index('movies').getRankingRules();
-update_ranking_rules_1: "await client.index('movies').updateRankingRules([\n  'words',\n  'typo',\n  'proximity',\n  'attribute',\n  'sort',\n  'exactness',\n  'release_date:asc',\n  'rank:desc',\n]);"
+update_ranking_rules_1: "await client.index('movies').updateRankingRules([\n  'words',\n  'typo',\n  'proximity',\n  'attributeRank',\n  'sort',\n  'wordPosition',\n  'exactness',\n  'release_date:asc',\n  'rank:desc',\n]);"
 reset_ranking_rules_1: |-
   await client.index('movies').resetRankingRules();
 get_distinct_attribute_1: |-
@@ -149,16 +144,7 @@ primary_field_guide_create_index_primary_key: |-
   await client.createIndex('books', primaryKey: 'reference_number');
 primary_field_guide_update_document_primary_key: |-
   await client.updateIndex('books', 'title');
-primary_field_guide_add_document_primary_key: |-
-  await client.index('movies').addDocuments([
-    {
-      'reference_number': 287947,
-      'title': 'Diary of a Wimpy Kid',
-      'author': 'Jeff Kinney',
-      'genres': ['comedy', 'humor'],
-      'price': 5.00
-    }
-  ], primaryKey: 'reference_number');
+primary_field_guide_add_document_primary_key: "await client.index('books').addDocuments([\n  {\n    'reference_number': 287947,\n    'title': 'Diary of a Wimpy Kid',\n    'author': 'Jeff Kinney',\n    'genres': ['comedy', 'humor'],\n    'price': 5.00\n  }\n], primaryKey: 'reference_number');"
 typo_tolerance_guide_1: |-
   final toUpdate = TypoTolerance(enabled: false);
   await client.index('movies').updateTypoTolerance(toUpdate);
@@ -180,21 +166,17 @@ typo_tolerance_guide_4: |-
     ),
   );
   await client.index('movies').updateTypoTolerance(toUpdate);
-getting_started_add_documents: "\/\/ In the command line:\n\/\/ dart pub add meilisearch\n\/\/ In your .dart file:\nimport 'package:meilisearch\/meilisearch.dart';\nimport 'dart:io';\nimport 'dart:convert';\nvar client = MeiliSearchClient('MEILISEARCH_URL', 'aSampleMasterKey');\nfinal json = await File('movies.json').readAsString();\nawait client.index('movies').addDocumentsJson(json);"
+getting_started_add_documents: "\/\/ In the command line:\n\/\/ dart pub add meilisearch\n\/\/ In your .dart file:\nimport 'package:meilisearch\/meilisearch.dart';\nimport 'dart:io';\nimport 'dart:convert';\nvar client = MeiliSearchClient('MEILISEARCH_URL', 'aSampleMasterKey');\nfinal json = await File('movies.json').readAsString();\nawait client.index('movies').addDocumentsJson(json, primaryKey: 'id');"
 getting_started_search: |-
   await client.index('movies').search('botman');
 getting_started_check_task_status: |-
   await client.getTask(0);
-filtering_update_settings_1: |-
-  await client.index('movies').updateFilterableAttributes([
-    'director',
-    'genres',
-  ]);
+filtering_update_settings_1: "await client.index('movie_ratings').updateFilterableAttributes([\n  'genres',\n  'director',\n  'release_date',\n  'ratings',\n]);"
 post_dump_1: |-
   await client.createDump();
 sorting_guide_update_sortable_attributes_1: |-
   await client.index('books').updateSortableAttributes(['author', 'price']);
-sorting_guide_update_ranking_rules_1: "await client.index('books').updateRankingRules(\n    ['words', 'sort', 'typo', 'proximity', 'attribute', 'exactness']);"
+sorting_guide_update_ranking_rules_1: "await client.index('books').updateRankingRules([\n  'words',\n  'sort',\n  'typo',\n  'proximity',\n  'attributeRank',\n  'wordPosition',\n  'exactness'\n]);"
 sorting_guide_sort_parameter_1: "await client\n    .index('books')\n    .search('science fiction', SearchQuery(sort: ['price:asc']));"
 sorting_guide_sort_parameter_2: "await client\n    .index('books')\n    .search('butler', SearchQuery(sort: ['author:desc']));"
 get_sortable_attributes_1: |-
@@ -217,14 +199,14 @@ get_one_key_1: |-
   await client.getKey('6062abda-a5aa-4414-ac91-ecd7944c0f8d');
 get_all_keys_1: |-
   await client.getKeys(params: KeysQuery(limit: 3));
-create_a_key_1: "await client.createKey(\n    description: 'Add documents: Products API key',\n    actions: ['documents.add'],\n    indexes: ['products'],\n    expiresAt: DateTime(2042, 04, 02));"
+create_a_key_1: "await client.createKey(\n    description: 'Add documents: Products API key',\n    actions: ['documents.add'],\n    indexes: ['products'],\n    expiresAt: DateTime.utc(2042, 04, 02, 0, 42, 42));"
 update_a_key_1: "await client.updateKey(\n  '6062abda-a5aa-4414-ac91-ecd7944c0f8d',\n  description: 'Manage documents: Products\/Reviews API key',\n  name: 'Products\/Reviews API key',\n);"
 delete_a_key_1: |-
   await client.deleteKey('6062abda-a5aa-4414-ac91-ecd7944c0f8d');
 tenant_token_guide_generate_sdk_1: |-
   final uid = '85c3c2f9-bdd6-41f1-abd8-11fcf80e0f76';
   final apiKey = 'B5KdX2MY2jV6EXfUs6scSfmC...';
-  final expiresAt = DateTime.utc(2025, 12, 20);
+  final expiresAt = DateTime.utc(2030, 12, 20);
   final searchRules = {
     'patient_medical_records': {
       'filter': 'user_id = 1'
@@ -248,4 +230,125 @@ reset_separator_tokens_1: await client.index('articles').resetSeparatorTokens();
 get_non_separator_tokens_1: await client.index('articles').getNonSeparatorTokens();
 update_non_separator_tokens_1: "await client.index('articles').updateNonSeparatorTokens([\"@\", \"#\"]);"
 reset_non_separator_tokens_1: await client.index('articles').resetNonSeparatorTokens();
-export_post_1: "await client.export(\n  ExportQuery(\n    url: exportSinkUrl,\n    apiKey: 'new_instance_api_key',\n    payloadSize: \"100 MiB\",\n  ),\n);"
+export_post_1: "await client.export(\n  ExportQuery(\n    url: 'TARGET_INSTANCE_URL',\n    indexes: {\n      '*': ExportIndexOptions(overrideSettings: true),\n    },\n  ),\n);"
+add_and_update_documents_1: "await client.index('movies').addDocuments([\n  {'id': 1, 'title': 'Movie One'},\n  {'id': 2, 'title': 'Movie Two'},\n  {'id': 3, 'title': 'Movie Three'},\n]);"
+add_and_update_documents_3: "await client\n    .index('movies')\n    .getDocuments(params: DocumentsQuery(ids: ['id1', 'id2', 'id3']));"
+add_or_replace_documents_csv_1: "\/\/ import 'dart:io';\nfinal csv = await File('movies.csv').readAsString();\nawait client.index('movies').addDocumentsCsv(csv);"
+add_or_replace_documents_ndjson_1: "\/\/ import 'dart:io';\nfinal ndjson = await File('movies.ndjson').readAsString();\nawait client.index('movies').addDocumentsNdjson(ndjson);"
+ai_search_getting_started_search_1: "await client.index('kitchenware').search(\n      'kitchen utensils made of wood',\n      SearchQuery(\n        hybrid: HybridSearch(\n          embedder: 'products-openai',\n          semanticRatio: 0.5,\n        ),\n      ),\n    );"
+ai_search_user_embeddings_documents_1: "await client.index('INDEX_NAME').addDocuments([\n  {\n    'id': 0,\n    '_vectors': {\n      'EMBEDDER_NAME': [0, 0.8, -0.2]\n    },\n    'text': 'frying pan',\n  },\n  {\n    'id': 1,\n    '_vectors': {\n      'EMBEDDER_NAME': [1, -0.2, 0]\n    },\n    'text': 'baking dish',\n  },\n]);"
+ai_search_user_embeddings_search_vector_filter_1: "await client.index('INDEX_NAME').search(\n      '',\n      SearchQuery(\n        vector: [0, 1, 2],\n        filter: 'price < 10',\n        sort: ['price:asc'],\n        hybrid: HybridSearch(\n          embedder: 'EMBEDDER_NAME',\n          semanticRatio: 0.5,\n        ),\n      ),\n    );"
+async_guide_filter_by_statuses_2: "await client.getTasks(\n  params: TasksQuery(\n    statuses: ['failed', 'canceled'],\n  ),\n);"
+attributes_to_search_on_1: "await client\n    .index('movies')\n    .search('adventure', SearchQuery(attributesToSearchOn: ['title']));"
+basic_search_1: await client.index('movies').search('galaxy');
+basic_search_2: await client.index('movies').search('galxy');
+basic_search_3: await client.index('movies').search('dark knight');
+basic_search_4: "await client\n    .index('movies')\n    .search('action', SearchQuery(limit: 5, offset: 10));"
+basic_security_tutorial_admin_1: "final client =\n    MeiliSearchClient('MEILISEARCH_URL', 'DEFAULT_ADMIN_API_KEY');\nawait client.createIndex('medical_records', primaryKey: 'id');"
+basic_security_tutorial_search_1: "final client =\n    MeiliSearchClient('MEILISEARCH_URL', 'DEFAULT_SEARCH_API_KEY');\nawait client.index('medical_records').search('appointments');"
+build_faceted_navigation_1: "await client.index('books').search(\n      'classic',\n      SearchQuery(\n        filter: 'genres = Classics',\n        facets: ['genres', 'language', 'rating'],\n      ),\n    );"
+build_faceted_navigation_2: "await client.index('books').search(\n      'classic',\n      SearchQuery(\n        filter:\n            'genres = Classics AND language = English AND rating >= 4',\n        facets: ['genres', 'language', 'rating'],\n      ),\n    );"
+build_unified_search_bar_1: "await client.multiSearch(MultiSearchQuery(queries: [\n  IndexSearchQuery(\n    indexUid: 'products',\n    query: 'running shoes',\n    limit: 4,\n    attributesToRetrieve: ['id', 'name', 'price', 'image_url'],\n  ),\n  IndexSearchQuery(\n    indexUid: 'articles',\n    query: 'running shoes',\n    limit: 3,\n    attributesToRetrieve: ['id', 'title', 'excerpt'],\n  ),\n  IndexSearchQuery(\n    indexUid: 'users',\n    query: 'running shoes',\n    limit: 2,\n    attributesToRetrieve: ['id', 'username', 'avatar_url'],\n  ),\n]));"
+combine_filters_and_sort_1: "await client.index('movies').updateSettings(\n      IndexSettings(\n        filterableAttributes: ['genres', 'release_date'],\n        sortableAttributes: ['rating', 'release_date'],\n      ),\n    );"
+combine_filters_and_sort_2: "await client.index('movies').search(\n      '',\n      SearchQuery(\n        filter: 'genres = Action',\n        sort: ['rating:desc'],\n      ),\n    );"
+combine_filters_and_sort_3: "await client.index('movies').search(\n      'hero',\n      SearchQuery(\n        filter: 'genres = Action AND rating > 7.0',\n        sort: ['release_date:desc'],\n      ),\n    );"
+combine_filters_and_sort_4: "await client.index('restaurants').search(\n      'pizza',\n      SearchQuery(\n        filter: '_geoRadius(45.472735, 9.184019, 2000)',\n        sort: ['rating:desc'],\n      ),\n    );"
+combine_filters_and_sort_5: "await client.index('movies').search(\n      '',\n      SearchQuery(\n        filter: 'genres = Action',\n        sort: ['rating:desc', 'release_date:desc'],\n      ),\n    );"
+composite_embedders_2: "await client.index('movies').search(\n      'feel-good adventure movie',\n      SearchQuery(\n        hybrid: HybridSearch(\n          embedder: 'hybrid',\n          semanticRatio: 0.7,\n        ),\n      ),\n    );"
+debug_search_performance_1: "await client\n    .index('movies')\n    .search('glass', SearchQuery(showPerformanceDetails: true));"
+debug_search_performance_2: "await client.multiSearch(MultiSearchQuery(queries: [\n  IndexSearchQuery(\n    indexUid: 'movies',\n    query: 'glass',\n    showPerformanceDetails: true,\n  ),\n  IndexSearchQuery(\n    indexUid: 'actors',\n    query: 'samuel',\n    showPerformanceDetails: true,\n  ),\n]));"
+delete_documents_at_scale_1: "await client\n    .index('listings')\n    .updateFilterableAttributes(['status', 'expires_at']);"
+delete_documents_at_scale_2: "await client.index('products').deleteDocuments(\n      DeleteDocumentsQuery(\n        filter: \"status = 'archived'\",\n      ),\n    );"
+delete_documents_at_scale_3: "await client.index('products').deleteDocuments(\n      DeleteDocumentsQuery(\n        ids: ['id1', 'id2', 'id3', 'id4', 'id5'],\n      ),\n    );"
+distinct_attribute_guide_filterable_1: "await client\n    .index('products')\n    .updateFilterableAttributes(['product_id', 'sku', 'url']);"
+document_relations_1: "await client.index('actors').addDocuments([\n  {'id': 1, 'name': 'Tom Hanks', 'born': 1956},\n  {'id': 2, 'name': 'Robin Wright', 'born': 1966},\n  {'id': 3, 'name': 'Gary Sinise', 'born': 1955},\n]);"
+document_relations_3: "await client.index('movies').addDocuments([\n  {\n    'id': 1,\n    'title': 'Forrest Gump',\n    'actors': [1, 2, 3]\n  },\n  {\n    'id': 2,\n    'title': 'Cast Away',\n    'actors': [1]\n  },\n]);"
+document_relations_4: await client.index('movies').search('forrest');
+export_data_1: "await client.export(\n  ExportQuery(\n    url: 'https:\/\/destination-instance.example.com',\n    apiKey: 'destination-api-key',\n  ),\n);"
+federated_search_add_documents_1: "\/\/ import 'dart:io';\nfinal json = await File('crm-profiles.json').readAsString();\nawait client.index('profiles').addDocumentsJson(json);"
+federated_search_filterable_attributes_1: "await client\n    .index('profiles')\n    .updateFilterableAttributes(['client_name']);"
+filter_by_geo_bounding_box_1: "await client.index('restaurants').search(\n      '',\n      SearchQuery(\n        filter:\n            '_geoBoundingBox([45.494181, 9.214024], [45.449484, 9.179175]) AND type = pizza',\n      ),\n    );"
+filter_by_geo_polygon_1: "await client.index('restaurants').search(\n      '',\n      SearchQuery(\n        filter:\n            '_geoPolygon([45.490, 9.170], [45.490, 9.210], [45.450, 9.190])',\n      ),\n    );"
+filter_by_geo_polygon_2: "await client.index('restaurants').search(\n      '',\n      SearchQuery(\n        filter:\n            '_geoPolygon([45.495, 9.175], [45.495, 9.205], [45.475, 9.215], [45.450, 9.195], [45.460, 9.165])',\n      ),\n    );"
+filter_by_geo_polygon_3: "await client.index('restaurants').search(\n      '',\n      SearchQuery(\n        filter:\n            '_geoPolygon([45.490, 9.170], [45.490, 9.210], [45.450, 9.190]) AND type = pizza',\n      ),\n    );"
+filter_by_geo_polygon_4: "await client.index('restaurants').search(\n      '',\n      SearchQuery(\n        filter:\n            '_geoPolygon([45.490, 9.170], [45.490, 9.210], [45.450, 9.190]) AND _geoRadius(45.472735, 9.184019, 1000)',\n      ),\n    );"
+geosearch_guide_filter_settings_2: "await client\n    .index('neighborhoods')\n    .updateFilterableAttributes(['_geojson']);"
+get_documents_post_with_filter_1: "await client.index('movies').getDocuments(\n      params: DocumentsQuery(\n        filter: 'genres = Action AND rating > 8',\n      ),\n    );"
+get_network_1: await client.getNetwork();
+good_practices_settings_1: "await client.index('movies').updateSettings(\n      IndexSettings(\n        searchableAttributes: ['title', 'overview'],\n        filterableAttributes: ['genre', 'release_year'],\n        sortableAttributes: ['release_year', 'rating'],\n      ),\n    );"
+handle_large_facet_cardinality_1: "await client\n    .index('products')\n    .updateFaceting(Faceting(maxValuesPerFacet: 200));"
+handle_large_facet_cardinality_2: "await client.index('products').facetSearch(\n      FacetSearchQuery(\n        facetName: 'brand',\n        facetQuery: 'ni',\n      ),\n    );"
+handle_large_facet_cardinality_3: "await client.index('products').facetSearch(\n      FacetSearchQuery(\n        facetName: 'brand',\n        facetQuery: 'ni',\n        q: 'running shoes',\n      ),\n    );"
+handle_large_facet_cardinality_4: "await client.index('products').facetSearch(\n      FacetSearchQuery(\n        facetName: 'brand',\n        facetQuery: 'ni',\n        q: 'running shoes',\n        filter: 'price < 200',\n      ),\n    );"
+handle_large_facet_cardinality_5: "await client.index('products').updateFaceting(\n      Faceting(\n        sortFacetValuesBy: {\n          'brand': FacetingSortTypes.count,\n        },\n      ),\n    );"
+highlight_search_results_1: "await client.index('movies').search(\n      'knight',\n      SearchQuery(attributesToHighlight: ['title', 'overview']),\n    );"
+highlight_search_results_2: "await client\n    .index('movies')\n    .search('knight', SearchQuery(attributesToHighlight: ['*']));"
+highlight_search_results_3: "await client.index('movies').search(\n      'knight',\n      SearchQuery(\n        attributesToHighlight: ['title'],\n        highlightPreTag: '<strong class=\"highlight\">',\n        highlightPostTag: '<\/strong>',\n      ),\n    );"
+highlight_search_results_4: "await client.index('movies').search(\n      'battle',\n      SearchQuery(\n        attributesToCrop: ['overview'],\n        cropLength: 20,\n      ),\n    );"
+highlight_search_results_5: "await client.index('movies').search(\n      'mystery',\n      SearchQuery(attributesToCrop: ['overview:40', 'tagline:10']),\n    );"
+highlight_search_results_6: "await client.index('movies').search(\n      'mystery',\n      SearchQuery(\n        attributesToCrop: ['overview'],\n        cropMarker: ' [...]',\n      ),\n    );"
+highlight_search_results_7: "await client.index('movies').search(\n      'space adventure',\n      SearchQuery(\n        attributesToHighlight: ['title', 'overview'],\n        attributesToCrop: ['overview'],\n        cropLength: 25,\n        highlightPreTag: '<mark>',\n        highlightPostTag: '<\/mark>',\n        cropMarker: '...',\n      ),\n    );"
+image_search_multimodal_search_text_1: "await client.index('INDEX_NAME').search(\n      'a mountain sunset with snow',\n      SearchQuery(\n        hybrid: HybridSearch(\n          embedder: 'MULTIMODAL_EMBEDDER_NAME',\n          semanticRatio: 0.5,\n        ),\n      ),\n    );"
+image_search_user_embeddings_search_1: "await client.index('INDEX_NAME').search(\n      '',\n      SearchQuery(\n        vector: VECTORIZED_QUERY,\n        hybrid: HybridSearch(\n          embedder: 'EMBEDDER_NAME',\n          semanticRatio: 0.5,\n        ),\n      ),\n    );"
+image_search_user_embeddings_search_q_1: "await client.index('INDEX_NAME').search(\n      'QUERY',\n      SearchQuery(\n        vector: VECTORIZED_QUERY,\n        hybrid: HybridSearch(\n          embedder: 'EMBEDDER_NAME',\n          semanticRatio: 0.5,\n        ),\n      ),\n    );"
+import_large_datasets_1: "await client.index('products').updateSettings(\n      IndexSettings(\n        searchableAttributes: ['title', 'description'],\n        filterableAttributes: ['category', 'price'],\n        sortableAttributes: ['price', 'created_at'],\n      ),\n    );"
+import_large_datasets_2: "\/\/ import 'dart:io';\nfinal ndjson = await File('products.ndjson').readAsString();\nawait client.index('products').addDocumentsNdjson(ndjson);"
+import_large_datasets_3: "await client.getTasks(\n  params: TasksQuery(\n    indexUids: ['products'],\n    statuses: ['enqueued', 'processing'],\n  ),\n);"
+indexing_getting_started_search_1: await client.index('movies').search('wonder');
+manage_api_keys_1: "await client.createKey(\n  description: 'Search-only key for products index',\n  actions: ['search'],\n  indexes: ['products'],\n  expiresAt: DateTime.utc(2030, 12, 31),\n);"
+manage_api_keys_2: "await client.createKey(\n  description: 'Documents admin for products and reviews',\n  actions: ['documents.add', 'documents.get', 'documents.delete'],\n  indexes: ['products', 'reviews'],\n);"
+manage_api_keys_3: "await client.createKey(\n  description: 'Rotating search key - Q1 2030',\n  actions: ['search'],\n  indexes: ['*'],\n  expiresAt: DateTime.utc(2030, 4, 1),\n);"
+meilisearch_importer_1: await client.index('products').getStats();
+meilisearch_importer_2: await client.index('products').search('test');
+migration_filterable_sortable_settings_1: "await client.index('INDEX_NAME').updateSettings(\n      IndexSettings(\n        filterableAttributes: ['category', 'price', 'status', '_geo'],\n        sortableAttributes: ['price', 'created_at', '_geo'],\n      ),\n    );"
+multiple_embedders_3: "await client.index('products').search(\n      'comfortable running shoes',\n      SearchQuery(\n        hybrid: HybridSearch(\n          embedder: 'text',\n          semanticRatio: 0.5,\n        ),\n      ),\n    );"
+performance_tuning_2: "await client.index('products').updateTypoTolerance(\n      TypoTolerance(\n        minWordSizeForTypos: MinWordSizeForTypos(\n          oneTypo: 6,\n          twoTypos: 12,\n        ),\n      ),\n    );"
+performance_tuning_3: "await client.index('products').updateTypoTolerance(\n      TypoTolerance(\n        disableOnAttributes: ['sku', 'product_code'],\n      ),\n    );"
+phrase_search_1: await client.index('movies').search('"star wars" "empire strikes"');
+placeholder_search_1: await client.index('movies').search('');
+placeholder_search_2: "await client.index('movies').search(\n      '',\n      SearchQuery(\n        filter: 'genres = Action',\n        sort: ['rating:desc'],\n      ),\n    );"
+placeholder_search_3: "await client\n    .index('movies')\n    .search('', SearchQuery(facets: ['genres', 'release_year']));"
+placeholder_search_4: "await client\n    .index('movies')\n    .search('', SearchQuery(limit: 20, offset: 40));"
+ranking_score_1: "await client\n    .index('movies')\n    .search('batman dark knight', SearchQuery(showRankingScore: true));"
+ranking_score_2: "await client.index('movies').search(\n      'batman dark knight',\n      SearchQuery(\n        showRankingScore: true,\n        showRankingScoreDetails: true,\n      ),\n    );"
+recommendations_2: "await client.index('movies').search(\n      'batman',\n      SearchQuery(\n        hybrid: HybridSearch(\n          embedder: 'movies-text',\n          semanticRatio: 0.5,\n        ),\n      ),\n    );"
+search_and_filter_together_1: "await client.index('products').updateSettings(\n      IndexSettings(\n        filterableAttributes: ['category', 'brand', 'price'],\n        sortableAttributes: ['price'],\n      ),\n    );"
+search_parameter_guide_vector_1: "await client.index('INDEX_NAME').search(\n      '',\n      SearchQuery(\n        vector: [0, 1, 2],\n        hybrid: HybridSearch(\n          embedder: 'EMBEDDER_NAME',\n          semanticRatio: 0.5,\n        ),\n      ),\n    );"
+search_rules_guide_search_1: await client.index('support').search('invoice settings');
+search_with_different_filters_1: "await client.multiSearch(MultiSearchQuery(queries: [\n  IndexSearchQuery(\n    indexUid: 'products',\n    query: 'keyboard',\n    filter: 'category = electronics AND in_stock = true',\n    sort: ['price:asc'],\n    limit: 5,\n  ),\n  IndexSearchQuery(\n    indexUid: 'articles',\n    query: 'keyboard',\n    filter: 'published_at > 1704067200',\n    limit: 3,\n  ),\n  IndexSearchQuery(\n    indexUid: 'users',\n    query: 'keyboard',\n    limit: 3,\n  ),\n]));"
+search_with_different_filters_3: "await client.index('products').updateSettings(\n      IndexSettings(\n        filterableAttributes: ['category', 'price', 'in_stock'],\n        sortableAttributes: ['price'],\n      ),\n    );"
+search_with_different_filters_4: "await client\n    .index('articles')\n    .updateFilterableAttributes(['published_at', 'topic']);"
+search_with_snippets_1: "await client.index('movies').search(\n      'american hero',\n      SearchQuery(attributesToHighlight: ['title', 'overview']),\n    );"
+search_with_snippets_2: "await client.index('movies').search(\n      'american hero',\n      SearchQuery(\n        attributesToHighlight: ['title', 'overview'],\n        highlightPreTag: '<mark>',\n        highlightPostTag: '<\/mark>',\n      ),\n    );"
+search_with_snippets_3: "await client.index('movies').search(\n      'romance',\n      SearchQuery(\n        attributesToCrop: ['overview'],\n        cropLength: 20,\n      ),\n    );"
+search_with_snippets_4: "await client.index('movies').search(\n      'adventure',\n      SearchQuery(attributesToCrop: ['overview:30', 'tagline:10']),\n    );"
+search_with_snippets_5: "await client.index('movies').search(\n      'space adventure',\n      SearchQuery(\n        attributesToHighlight: ['title', 'overview'],\n        attributesToCrop: ['overview'],\n        cropLength: 30,\n        highlightPreTag: '<mark>',\n        highlightPostTag: '<\/mark>',\n      ),\n    );"
+sharding_add_remote_1: "await client.updateNetwork(\n  UpdateNetworkOptions(\n    remotes: {\n      'ms-03': Remote(\n        url: 'http:\/\/ms-03.example.com:7703',\n        searchApiKey: 'SEARCH_KEY_03',\n        writeApiKey: 'WRITE_KEY_03',\n      ),\n    },\n    shards: {\n      'shard-a': Shard(addRemotes: ['ms-03']),\n    },\n  ),\n);"
+sharding_remove_remote_1: "await client.removeRemotesFromShard('shard-a', ['ms-03']);"
+sharding_replication_shards_1: "await client.updateNetwork(\n  UpdateNetworkOptions(\n    shards: {\n      'shard-a': Shard(remotes: ['ms-00', 'ms-01']),\n      'shard-b': Shard(remotes: ['ms-01', 'ms-02']),\n      'shard-c': Shard(remotes: ['ms-02', 'ms-00']),\n    },\n  ),\n);"
+sharding_search_by_shard_1: "await client\n    .index('movies')\n    .search('batman', SearchQuery(filter: '_shard = \"shard-a\"'));"
+sharding_setup_network_1: "await client.updateNetwork(\n  UpdateNetworkOptions(\n    leader: 'ms-00',\n    self: 'ms-00',\n    remotes: {\n      'ms-00': Remote(\n        url: 'http:\/\/ms-00.example.com:7700',\n        searchApiKey: 'SEARCH_KEY_00',\n        writeApiKey: 'WRITE_KEY_00',\n      ),\n      'ms-01': Remote(\n        url: 'http:\/\/ms-01.example.com:7701',\n        searchApiKey: 'SEARCH_KEY_01',\n        writeApiKey: 'WRITE_KEY_01',\n      ),\n      'ms-02': Remote(\n        url: 'http:\/\/ms-02.example.com:7702',\n        searchApiKey: 'SEARCH_KEY_02',\n        writeApiKey: 'WRITE_KEY_02',\n      ),\n    },\n    shards: {\n      'shard-a': Shard(remotes: ['ms-00']),\n      'shard-b': Shard(remotes: ['ms-01']),\n      'shard-c': Shard(remotes: ['ms-02']),\n    },\n  ),\n);"
+sharding_update_shards_1: "await client.updateNetwork(\n  UpdateNetworkOptions(\n    shards: {\n      'shard-a': Shard(remotes: ['ms-00', 'ms-01', 'ms-03']),\n      'shard-b': Shard(remotes: ['ms-01', 'ms-02']),\n      'shard-c': Shard(remotes: ['ms-02', 'ms-03']),\n    },\n  ),\n);"
+sort_by_geo_point_1: "await client.index('restaurants').search(\n      '',\n      SearchQuery(\n        filter: '_geoRadius(45.472735, 9.184019, 5000)',\n        sort: ['_geoPoint(45.472735, 9.184019):asc'],\n      ),\n    );"
+tenant_token_guide_search_no_sdk_1: "final client = MeiliSearchClient('MEILISEARCH_URL', 'TENANT_TOKEN');\nawait client.index('patient_medical_records').search('');"
+update_faceting_settings_max_values_per_facet_1: "await client\n    .index('books')\n    .updateFaceting(Faceting(maxValuesPerFacet: 20));"
+updating_guide_check_version_new_authorization_header: "final client =\n    MeiliSearchClient('http:\/\/<your-domain-name>', 'API_KEY');\nawait client.getVersion();"
+updating_guide_create_dump: await client.createDump();
+use_geojson_format_1: "await client.index('neighborhoods').search(\n      '',\n      SearchQuery(filter: '_geoRadius(45.4700, 9.1880, 1000)'),\n    );"
+use_matching_strategy_1: "await client.index('movies').search(\n      'batman dark knight',\n      SearchQuery(matchingStrategy: MatchingStrategy.last),\n    );"
+use_matching_strategy_2: "await client.index('movies').search(\n      'batman dark knight',\n      SearchQuery(matchingStrategy: MatchingStrategy.all),\n    );"
+typo_tolerance_guide_5: "final toUpdate = TypoTolerance(disableOnNumbers: true);\nawait client.index('products').updateTypoTolerance(toUpdate);"
+ai_search_getting_started_embedders_1: "await client.index('kitchenware').updateEmbedders({\n  'products-openai': OpenAiEmbedder(\n    apiKey: 'OPEN_AI_API_KEY',\n    model: 'text-embedding-3-small',\n    documentTemplate:\n        \"An object used in a kitchen named '{{doc.name}}'\",\n  ),\n});"
+binary_quantization_2: "await client.index('products').updateEmbedders({\n  'default': OpenAiEmbedder(\n    apiKey: 'OPEN_AI_API_KEY',\n    model: 'text-embedding-3-large',\n    binaryQuantized: true,\n  ),\n});"
+cloudflare_embedder_1: "await client.index('INDEX_NAME').updateSettings(\n      IndexSettings(\n        embedders: {\n          'cloudflare': RestEmbedder(\n            apiKey: '<CLOUDFLARE_API_KEY>',\n            dimensions: 384,\n            documentTemplate:\n                \"A product named '{{doc.name}}': {{doc.description}}\",\n            url:\n                'https:\/\/api.cloudflare.com\/client\/v4\/accounts\/<ACCOUNT_ID>\/ai\/run\/@cf\/baai\/bge-small-en-v1.5',\n            request: {\n              'text': ['{{text}}', '{{..}}'],\n            },\n            response: {\n              'result': {\n                'data': ['{{embedding}}', '{{..}}'],\n              },\n            },\n          ),\n        },\n      ),\n    );"
+configure_cohere_embedder_1: "await client.index('INDEX_NAME').updateSettings(\n      IndexSettings(\n        embedders: {\n          'my-cohere': RestEmbedder(\n            url: 'https:\/\/api.cohere.com\/v1\/embed',\n            apiKey: 'COHERE_API_KEY',\n            dimensions: 1024,\n            documentTemplate:\n                \"A product named '{{doc.name}}' described as '{{doc.description}}'\",\n            request: {\n              'model': 'embed-english-v3.0',\n              'texts': ['{{text}}', '{{..}}'],\n              'input_type': 'search_document',\n            },\n            response: {\n              'embeddings': ['{{embedding}}', '{{..}}'],\n            },\n          ),\n        },\n      ),\n    );"
+configure_huggingface_embedder_1: "await client.index('INDEX_NAME').updateSettings(\n      IndexSettings(\n        embedders: {\n          'my-hf': HuggingFaceEmbedder(\n            model: 'BAAI\/bge-base-en-v1.5',\n            documentTemplate:\n                \"A product named '{{doc.name}}' described as '{{doc.description}}'\",\n          ),\n        },\n      ),\n    );"
+configure_openai_embedder_1: "await client.index('INDEX_NAME').updateSettings(\n      IndexSettings(\n        embedders: {\n          'my-openai': OpenAiEmbedder(\n            model: 'text-embedding-3-small',\n            apiKey: 'OPEN_AI_API_KEY',\n            documentTemplate:\n                \"A product named '{{doc.name}}' described as '{{doc.description}}'\",\n          ),\n        },\n      ),\n    );"
+configure_rest_embedder_1: "await client.index('INDEX_NAME').updateEmbedders({\n  'EMBEDDER_NAME': RestEmbedder(\n    url: 'PROVIDER_URL',\n    request: {\n      'model': 'MODEL_NAME',\n      'input': ['{{text}}', '{{..}}'],\n    },\n    response: {\n      'data': [\n        {'embedding': '{{embedding}}'},\n        '{{..}}',\n      ],\n    },\n    apiKey: 'PROVIDER_API_KEY',\n    documentTemplate: 'SHORT_AND_RELEVANT_DOCUMENT_TEMPLATE',\n  ),\n});"
+huggingface_gpu_embedders_1: "await client.index('INDEX_NAME').updateEmbedders({\n  'default': HuggingFaceEmbedder(),\n});"
+jina_embedder_1: "await client.index('INDEX_NAME').updateSettings(\n      IndexSettings(\n        embedders: {\n          'jina': RestEmbedder(\n            apiKey: '<JINA_API_KEY>',\n            dimensions: 1024,\n            documentTemplate:\n                \"A product named '{{doc.name}}': {{doc.description}}\",\n            url: 'https:\/\/api.jina.ai\/v1\/embeddings',\n            request: {\n              'model': 'jina-embeddings-v5-text-small',\n              'input': ['{{text}}', '{{..}}'],\n            },\n            response: {\n              'data': [\n                {'embedding': '{{embedding}}'},\n                '{{..}}',\n              ],\n            },\n          ),\n        },\n      ),\n    );"
+recommendations_1: "await client.index('movies').updateEmbedders({\n  'movies-text': OpenAiEmbedder(\n    apiKey: 'OPENAI_API_KEY',\n    model: 'text-embedding-3-small',\n    documentTemplate:\n        'A movie titled {{doc.title}} whose plot is: {{doc.overview}}',\n  ),\n});"
+update_embedders_1: "await client.index('INDEX_NAME').updateEmbedders({\n  'default': OpenAiEmbedder(\n    apiKey: 'OPEN_AI_API_KEY',\n    model: 'text-embedding-3-small',\n    documentTemplate:\n        \"A document titled '{{doc.title}}' whose description starts with {{doc.overview|truncatewords: 20}}\",\n  ),\n});"
+update_embedders_distribution_1: "await client.index('INDEX_NAME').updateSettings(\n      IndexSettings(\n        embedders: {\n          'default': OpenAiEmbedder(\n            model: 'text-embedding-3-small',\n            distribution: DistributionShift(mean: 0.7, sigma: 0.3),\n          ),\n        },\n      ),\n    );"
+voyage_embedder_1: "await client.index('INDEX_NAME').updateSettings(\n      IndexSettings(\n        embedders: {\n          'voyage': RestEmbedder(\n            apiKey: '<VOYAGE_API_KEY>',\n            documentTemplate:\n                \"A product named '{{doc.name}}': {{doc.description}}\",\n            url: 'https:\/\/api.voyageai.com\/v1\/embeddings',\n            request: {\n              'model': 'voyage-4-lite',\n              'input': ['{{text}}', '{{..}}'],\n            },\n            response: {\n              'data': [\n                {'embedding': '{{embedding}}'},\n                '{{..}}',\n              ],\n            },\n          ),\n        },\n      ),\n    );"
+user_provided_embeddings_settings_1: "await client.index('INDEX_NAME').updateSettings(\n      IndexSettings(\n        embedders: {\n          'EMBEDDER_NAME': UserProvidedEmbedder(\n            dimensions: MODEL_DIMENSIONS,\n          ),\n        },\n      ),\n    );"
