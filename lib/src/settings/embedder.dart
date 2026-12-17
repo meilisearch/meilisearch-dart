@@ -3,6 +3,7 @@ import './distribution.dart';
 abstract class Embedder {
   const Embedder();
 
+  // Unset fields are not sent: embedder updates are a PATCH, so null would reset them.
   Map<String, Object?> toMap();
 
   factory Embedder.fromMap(Map<String, Object?> map) {
@@ -42,7 +43,7 @@ class OpenAiEmbedder extends Embedder {
   });
 
   @override
-  Map<String, Object?> toMap() => {
+  Map<String, Object?> toMap() => <String, Object?>{
         'source': source,
         'model': model,
         'apiKey': apiKey,
@@ -52,7 +53,7 @@ class OpenAiEmbedder extends Embedder {
         'url': url,
         'documentTemplateMaxBytes': documentTemplateMaxBytes,
         'binaryQuantized': binaryQuantized,
-      };
+      }..removeWhere((_, value) => value == null);
 
   factory OpenAiEmbedder.fromMap(Map<String, Object?> map) {
     final distribution = map['distribution'];
@@ -91,20 +92,22 @@ class HuggingFaceEmbedder extends Embedder {
   });
 
   @override
-  Map<String, Object?> toMap() => {
+  Map<String, Object?> toMap() => <String, Object?>{
         'source': source,
         'model': model,
+        'revision': revision,
         'documentTemplate': documentTemplate,
         'distribution': distribution?.toMap(),
         'documentTemplateMaxBytes': documentTemplateMaxBytes,
         'binaryQuantized': binaryQuantized,
-      };
+      }..removeWhere((_, value) => value == null);
 
   factory HuggingFaceEmbedder.fromMap(Map<String, Object?> map) {
     final distribution = map['distribution'];
 
     return HuggingFaceEmbedder(
       model: map['model'] as String?,
+      revision: map['revision'] as String?,
       documentTemplate: map['documentTemplate'] as String?,
       distribution: distribution is Map<String, Object?>
           ? DistributionShift.fromMap(distribution)
@@ -128,12 +131,12 @@ class UserProvidedEmbedder extends Embedder {
   });
 
   @override
-  Map<String, Object?> toMap() => {
+  Map<String, Object?> toMap() => <String, Object?>{
         'source': source,
         'dimensions': dimensions,
         'distribution': distribution?.toMap(),
         'binaryQuantized': binaryQuantized,
-      };
+      }..removeWhere((_, value) => value == null);
 
   factory UserProvidedEmbedder.fromMap(Map<String, Object?> map) {
     final distribution = map['distribution'];
@@ -175,7 +178,7 @@ class RestEmbedder extends Embedder {
   });
 
   @override
-  Map<String, Object?> toMap() => {
+  Map<String, Object?> toMap() => <String, Object?>{
         'source': source,
         'url': url,
         'request': request,
@@ -187,7 +190,7 @@ class RestEmbedder extends Embedder {
         'headers': headers,
         'documentTemplateMaxBytes': documentTemplateMaxBytes,
         'binaryQuantized': binaryQuantized,
-      };
+      }..removeWhere((_, value) => value == null);
 
   factory RestEmbedder.fromMap(Map<String, Object?> map) {
     final distribution = map['distribution'];
@@ -232,7 +235,7 @@ class OllamaEmbedder extends Embedder {
   });
 
   @override
-  Map<String, Object?> toMap() => {
+  Map<String, Object?> toMap() => <String, Object?>{
         'source': source,
         'url': url,
         'apiKey': apiKey,
@@ -242,7 +245,7 @@ class OllamaEmbedder extends Embedder {
         'dimensions': dimensions,
         'documentTemplateMaxBytes': documentTemplateMaxBytes,
         'binaryQuantized': binaryQuantized,
-      };
+      }..removeWhere((_, value) => value == null);
 
   factory OllamaEmbedder.fromMap(Map<String, Object?> map) {
     final distribution = map['distribution'];
