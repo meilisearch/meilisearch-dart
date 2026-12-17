@@ -52,6 +52,13 @@ void main() {
         // #enddocregion
       }
 
+      void a5() async {
+        // #docregion typo_tolerance_guide_5
+        final toUpdate = TypoTolerance(disableOnNumbers: true);
+        await client.index('products').updateTypoTolerance(toUpdate);
+        // #enddocregion
+      }
+
       void a10() async {
         // #docregion add_movies_json_1
         // import 'dart:io';
@@ -840,12 +847,12 @@ void main() {
       // #enddocregion
 
       // #docregion combine_filters_and_sort_1
-      await client
-          .index('movies')
-          .updateFilterableAttributes(['genres', 'release_date']);
-      await client
-          .index('movies')
-          .updateSortableAttributes(['rating', 'release_date']);
+      await client.index('movies').updateSettings(
+            IndexSettings(
+              filterableAttributes: ['genres', 'release_date'],
+              sortableAttributes: ['rating', 'release_date'],
+            ),
+          );
       // #enddocregion
 
       // #docregion combine_filters_and_sort_2
@@ -1068,15 +1075,13 @@ void main() {
       // #enddocregion
 
       // #docregion good_practices_settings_1
-      await client
-          .index('movies')
-          .updateSearchableAttributes(['title', 'overview']);
-      await client
-          .index('movies')
-          .updateFilterableAttributes(['genre', 'release_year']);
-      await client
-          .index('movies')
-          .updateSortableAttributes(['release_year', 'rating']);
+      await client.index('movies').updateSettings(
+            IndexSettings(
+              searchableAttributes: ['title', 'overview'],
+              filterableAttributes: ['genre', 'release_year'],
+              sortableAttributes: ['release_year', 'rating'],
+            ),
+          );
       // #enddocregion
 
       // #docregion handle_large_facet_cardinality_1
@@ -1232,16 +1237,244 @@ void main() {
         // #enddocregion
       }
 
+      // Not run: the embedders need real provider API keys.
+      void embedders() async {
+        // #docregion ai_search_getting_started_embedders_1
+        await client.index('kitchenware').updateEmbedders({
+          'products-openai': OpenAiEmbedder(
+            apiKey: 'OPEN_AI_API_KEY',
+            model: 'text-embedding-3-small',
+            documentTemplate:
+                "An object used in a kitchen named '{{doc.name}}'",
+          ),
+        });
+        // #enddocregion
+
+        // #docregion binary_quantization_2
+        await client.index('products').updateEmbedders({
+          'default': OpenAiEmbedder(
+            apiKey: 'OPEN_AI_API_KEY',
+            model: 'text-embedding-3-large',
+            binaryQuantized: true,
+          ),
+        });
+        // #enddocregion
+
+        // #docregion cloudflare_embedder_1
+        await client.index('INDEX_NAME').updateSettings(
+              IndexSettings(
+                embedders: {
+                  'cloudflare': RestEmbedder(
+                    apiKey: '<CLOUDFLARE_API_KEY>',
+                    dimensions: 384,
+                    documentTemplate:
+                        "A product named '{{doc.name}}': {{doc.description}}",
+                    url:
+                        'https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/run/@cf/baai/bge-small-en-v1.5',
+                    request: {
+                      'text': ['{{text}}', '{{..}}'],
+                    },
+                    response: {
+                      'result': {
+                        'data': ['{{embedding}}', '{{..}}'],
+                      },
+                    },
+                  ),
+                },
+              ),
+            );
+        // #enddocregion
+
+        // #docregion configure_cohere_embedder_1
+        await client.index('INDEX_NAME').updateSettings(
+              IndexSettings(
+                embedders: {
+                  'my-cohere': RestEmbedder(
+                    url: 'https://api.cohere.com/v1/embed',
+                    apiKey: 'COHERE_API_KEY',
+                    dimensions: 1024,
+                    documentTemplate:
+                        "A product named '{{doc.name}}' described as '{{doc.description}}'",
+                    request: {
+                      'model': 'embed-english-v3.0',
+                      'texts': ['{{text}}', '{{..}}'],
+                      'input_type': 'search_document',
+                    },
+                    response: {
+                      'embeddings': ['{{embedding}}', '{{..}}'],
+                    },
+                  ),
+                },
+              ),
+            );
+        // #enddocregion
+
+        // #docregion configure_huggingface_embedder_1
+        await client.index('INDEX_NAME').updateSettings(
+              IndexSettings(
+                embedders: {
+                  'my-hf': HuggingFaceEmbedder(
+                    model: 'BAAI/bge-base-en-v1.5',
+                    documentTemplate:
+                        "A product named '{{doc.name}}' described as '{{doc.description}}'",
+                  ),
+                },
+              ),
+            );
+        // #enddocregion
+
+        // #docregion configure_openai_embedder_1
+        await client.index('INDEX_NAME').updateSettings(
+              IndexSettings(
+                embedders: {
+                  'my-openai': OpenAiEmbedder(
+                    model: 'text-embedding-3-small',
+                    apiKey: 'OPEN_AI_API_KEY',
+                    documentTemplate:
+                        "A product named '{{doc.name}}' described as '{{doc.description}}'",
+                  ),
+                },
+              ),
+            );
+        // #enddocregion
+
+        // #docregion configure_rest_embedder_1
+        await client.index('INDEX_NAME').updateEmbedders({
+          'EMBEDDER_NAME': RestEmbedder(
+            url: 'PROVIDER_URL',
+            request: {
+              'model': 'MODEL_NAME',
+              'input': ['{{text}}', '{{..}}'],
+            },
+            response: {
+              'data': [
+                {'embedding': '{{embedding}}'},
+                '{{..}}',
+              ],
+            },
+            apiKey: 'PROVIDER_API_KEY',
+            documentTemplate: 'SHORT_AND_RELEVANT_DOCUMENT_TEMPLATE',
+          ),
+        });
+        // #enddocregion
+
+        // #docregion huggingface_gpu_embedders_1
+        await client.index('INDEX_NAME').updateEmbedders({
+          'default': HuggingFaceEmbedder(),
+        });
+        // #enddocregion
+
+        // #docregion jina_embedder_1
+        await client.index('INDEX_NAME').updateSettings(
+              IndexSettings(
+                embedders: {
+                  'jina': RestEmbedder(
+                    apiKey: '<JINA_API_KEY>',
+                    dimensions: 1024,
+                    documentTemplate:
+                        "A product named '{{doc.name}}': {{doc.description}}",
+                    url: 'https://api.jina.ai/v1/embeddings',
+                    request: {
+                      'model': 'jina-embeddings-v5-text-small',
+                      'input': ['{{text}}', '{{..}}'],
+                    },
+                    response: {
+                      'data': [
+                        {'embedding': '{{embedding}}'},
+                        '{{..}}',
+                      ],
+                    },
+                  ),
+                },
+              ),
+            );
+        // #enddocregion
+
+        // #docregion recommendations_1
+        await client.index('movies').updateEmbedders({
+          'movies-text': OpenAiEmbedder(
+            apiKey: 'OPENAI_API_KEY',
+            model: 'text-embedding-3-small',
+            documentTemplate:
+                'A movie titled {{doc.title}} whose plot is: {{doc.overview}}',
+          ),
+        });
+        // #enddocregion
+
+        // #docregion update_embedders_1
+        await client.index('INDEX_NAME').updateEmbedders({
+          'default': OpenAiEmbedder(
+            apiKey: 'OPEN_AI_API_KEY',
+            model: 'text-embedding-3-small',
+            documentTemplate:
+                "A document titled '{{doc.title}}' whose description starts with {{doc.overview|truncatewords: 20}}",
+          ),
+        });
+        // #enddocregion
+
+        // #docregion update_embedders_distribution_1
+        await client.index('INDEX_NAME').updateSettings(
+              IndexSettings(
+                embedders: {
+                  'default': OpenAiEmbedder(
+                    model: 'text-embedding-3-small',
+                    distribution: DistributionShift(mean: 0.7, sigma: 0.3),
+                  ),
+                },
+              ),
+            );
+        // #enddocregion
+
+        // #docregion voyage_embedder_1
+        await client.index('INDEX_NAME').updateSettings(
+              IndexSettings(
+                embedders: {
+                  'voyage': RestEmbedder(
+                    apiKey: '<VOYAGE_API_KEY>',
+                    documentTemplate:
+                        "A product named '{{doc.name}}': {{doc.description}}",
+                    url: 'https://api.voyageai.com/v1/embeddings',
+                    request: {
+                      'model': 'voyage-4-lite',
+                      'input': ['{{text}}', '{{..}}'],
+                    },
+                    response: {
+                      'data': [
+                        {'embedding': '{{embedding}}'},
+                        '{{..}}',
+                      ],
+                    },
+                  ),
+                },
+              ),
+            );
+        // #enddocregion
+      }
+
+      void userProvidedEmbedders() async {
+        // ignore: non_constant_identifier_names
+        final MODEL_DIMENSIONS = 1536;
+        // #docregion user_provided_embeddings_settings_1
+        await client.index('INDEX_NAME').updateSettings(
+              IndexSettings(
+                embedders: {
+                  'EMBEDDER_NAME': UserProvidedEmbedder(
+                    dimensions: MODEL_DIMENSIONS,
+                  ),
+                },
+              ),
+            );
+        // #enddocregion
+      }
+
       // #docregion import_large_datasets_1
-      await client
-          .index('products')
-          .updateSearchableAttributes(['title', 'description']);
-      await client
-          .index('products')
-          .updateFilterableAttributes(['category', 'price']);
-      await client
-          .index('products')
-          .updateSortableAttributes(['price', 'created_at']);
+      await client.index('products').updateSettings(
+            IndexSettings(
+              searchableAttributes: ['title', 'description'],
+              filterableAttributes: ['category', 'price'],
+              sortableAttributes: ['price', 'created_at'],
+            ),
+          );
       // #enddocregion
 
       void importLargeDatasets() async {
@@ -1300,12 +1533,12 @@ void main() {
       // #enddocregion
 
       // #docregion migration_filterable_sortable_settings_1
-      await client
-          .index('INDEX_NAME')
-          .updateFilterableAttributes(['category', 'price', 'status', '_geo']);
-      await client
-          .index('INDEX_NAME')
-          .updateSortableAttributes(['price', 'created_at', '_geo']);
+      await client.index('INDEX_NAME').updateSettings(
+            IndexSettings(
+              filterableAttributes: ['category', 'price', 'status', '_geo'],
+              sortableAttributes: ['price', 'created_at', '_geo'],
+            ),
+          );
       // #enddocregion
 
       // #docregion multiple_embedders_3
@@ -1398,10 +1631,12 @@ void main() {
       // #enddocregion
 
       // #docregion search_and_filter_together_1
-      await client
-          .index('products')
-          .updateFilterableAttributes(['category', 'brand', 'price']);
-      await client.index('products').updateSortableAttributes(['price']);
+      await client.index('products').updateSettings(
+            IndexSettings(
+              filterableAttributes: ['category', 'brand', 'price'],
+              sortableAttributes: ['price'],
+            ),
+          );
       // #enddocregion
 
       // #docregion search_parameter_guide_vector_1
@@ -1445,10 +1680,12 @@ void main() {
       // #enddocregion
 
       // #docregion search_with_different_filters_3
-      await client
-          .index('products')
-          .updateFilterableAttributes(['category', 'price', 'in_stock']);
-      await client.index('products').updateSortableAttributes(['price']);
+      await client.index('products').updateSettings(
+            IndexSettings(
+              filterableAttributes: ['category', 'price', 'in_stock'],
+              sortableAttributes: ['price'],
+            ),
+          );
       // #enddocregion
 
       // #docregion search_with_different_filters_4

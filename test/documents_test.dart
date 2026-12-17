@@ -604,8 +604,7 @@ void main() {
       await client.index('movies').getDocuments(
             params: DocumentsQuery(
               limit: 2,
-              filterExpression:
-                  Meili.attr('genres').eq('action'.toMeiliValue()),
+              filter: Meili.attr('genres').eq('action'.toMeiliValue()),
             ),
           );
       // #enddocregion
