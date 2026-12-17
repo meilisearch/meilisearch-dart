@@ -9,8 +9,8 @@ abstract class MeiliCommandBase extends Command<PackageResult> {
 
   MeiliCommandBase(
     this.packageDirectory, {
-    this.platform = const LocalPlatform(),
-  });
+    Platform? platform,
+  }) : platform = platform ?? Platform.current;
 
   /// The current platform.
   ///
