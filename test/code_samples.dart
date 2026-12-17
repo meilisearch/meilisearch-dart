@@ -90,11 +90,11 @@ void main() {
               filterExpression: Meili.and([
                 Meili.gte(
                   'release_timestamp'.toMeiliAttribute(),
-                  Meili.value(DateTime(2017, 12, 31, 23, 0)),
+                  Meili.value(DateTime.utc(2017, 12, 31, 23, 0)),
                 ),
                 Meili.lt(
                   'release_timestamp'.toMeiliAttribute(),
-                  Meili.value(DateTime(2022, 12, 31, 23, 0)),
+                  Meili.value(DateTime.utc(2022, 12, 31, 23, 0)),
                 ),
               ]),
             ),
@@ -122,7 +122,7 @@ void main() {
       // #enddocregion
 
       // #docregion get_pagination_settings_1
-      await client.index('movies').getPagination();
+      await client.index('books').getPagination();
       // #enddocregion
 
       // #docregion update_pagination_settings_1
@@ -132,11 +132,11 @@ void main() {
       // #enddocregion
 
       // #docregion reset_pagination_settings_1
-      await client.index('movies').resetPagination();
+      await client.index('books').resetPagination();
       // #enddocregion
 
       // #docregion get_faceting_settings_1
-      await client.index('movies').getFaceting();
+      await client.index('books').getFaceting();
       // #enddocregion
 
       // #docregion update_faceting_settings_1
@@ -149,7 +149,7 @@ void main() {
       // #enddocregion
 
       // #docregion reset_faceting_settings_1
-      await client.index('movies').resetFaceting();
+      await client.index('books').resetFaceting();
       // #enddocregion
 
       // #docregion get_one_index_1
@@ -240,8 +240,9 @@ void main() {
                 'words',
                 'typo',
                 'proximity',
-                'attribute',
+                'attributeRank',
                 'sort',
+                'wordPosition',
                 'exactness',
                 'release_date:desc',
                 'rank:desc'
@@ -260,6 +261,15 @@ void main() {
                 'wolverine': ['xmen', 'logan'],
                 'logan': ['wolverine'],
               },
+              typoTolerance: TypoTolerance(
+                minWordSizeForTypos: MinWordSizeForTypos(
+                  oneTypo: 8,
+                  twoTypos: 10,
+                ),
+                disableOnAttributes: ['title'],
+              ),
+              pagination: Pagination(maxTotalHits: 5000),
+              faceting: Faceting(maxValuesPerFacet: 200),
             ),
           );
       // #enddocregion
@@ -289,7 +299,7 @@ void main() {
       // #enddocregion
 
       // #docregion update_stop_words_1
-      await client.index('movies').updateStopWords(['of', 'the', 'to']);
+      await client.index('movies').updateStopWords(['the', 'of', 'to']);
       // #enddocregion
 
       // #docregion reset_stop_words_1
@@ -305,8 +315,9 @@ void main() {
         'words',
         'typo',
         'proximity',
-        'attribute',
+        'attributeRank',
         'sort',
+        'wordPosition',
         'exactness',
         'release_date:asc',
         'rank:desc',
@@ -476,7 +487,7 @@ void main() {
       // #enddocregion
 
       // #docregion primary_field_guide_add_document_primary_key
-      await client.index('movies').addDocuments([
+      await client.index('books').addDocuments([
         {
           'reference_number': 287947,
           'title': 'Diary of a Wimpy Kid',
@@ -492,9 +503,11 @@ void main() {
       // #enddocregion
 
       // #docregion filtering_update_settings_1
-      await client.index('movies').updateFilterableAttributes([
-        'director',
+      await client.index('movie_ratings').updateFilterableAttributes([
         'genres',
+        'director',
+        'release_date',
+        'ratings',
       ]);
       // #enddocregion
 
@@ -507,8 +520,15 @@ void main() {
       // #enddocregion
 
       // #docregion sorting_guide_update_ranking_rules_1
-      await client.index('books').updateRankingRules(
-          ['words', 'sort', 'typo', 'proximity', 'attribute', 'exactness']);
+      await client.index('books').updateRankingRules([
+        'words',
+        'sort',
+        'typo',
+        'proximity',
+        'attributeRank',
+        'wordPosition',
+        'exactness'
+      ]);
       // #enddocregion
 
       // #docregion sorting_guide_sort_parameter_1
@@ -595,7 +615,7 @@ void main() {
           description: 'Add documents: Products API key',
           actions: ['documents.add'],
           indexes: ['products'],
-          expiresAt: DateTime(2042, 04, 02));
+          expiresAt: DateTime.utc(2042, 04, 02, 0, 42, 42));
       // #enddocregion
 
       // #docregion update_a_key_1
@@ -643,11 +663,984 @@ void main() {
       // #docregion export_post_1
       await client.export(
         ExportQuery(
-          url: exportSinkUrl,
-          apiKey: 'new_instance_api_key',
-          payloadSize: "100 MiB",
+          url: 'TARGET_INSTANCE_URL',
+          indexes: {
+            '*': ExportIndexOptions(overrideSettings: true),
+          },
         ),
       );
+      // #enddocregion
+
+      // #docregion add_and_update_documents_1
+      await client.index('movies').addDocuments([
+        {'id': 1, 'title': 'Movie One'},
+        {'id': 2, 'title': 'Movie Two'},
+        {'id': 3, 'title': 'Movie Three'},
+      ]);
+      // #enddocregion
+
+      // #docregion add_and_update_documents_3
+      await client
+          .index('movies')
+          .getDocuments(params: DocumentsQuery(ids: ['id1', 'id2', 'id3']));
+      // #enddocregion
+
+      void csv1() async {
+        // #docregion add_or_replace_documents_csv_1
+        // import 'dart:io';
+        final csv = await File('movies.csv').readAsString();
+        await client.index('movies').addDocumentsCsv(csv);
+        // #enddocregion
+      }
+
+      void ndjson1() async {
+        // #docregion add_or_replace_documents_ndjson_1
+        // import 'dart:io';
+        final ndjson = await File('movies.ndjson').readAsString();
+        await client.index('movies').addDocumentsNdjson(ndjson);
+        // #enddocregion
+      }
+
+      // #docregion ai_search_getting_started_search_1
+      await client.index('kitchenware').search(
+            'kitchen utensils made of wood',
+            SearchQuery(
+              hybrid: HybridSearch(
+                embedder: 'products-openai',
+                semanticRatio: 0.5,
+              ),
+            ),
+          );
+      // #enddocregion
+
+      // #docregion ai_search_user_embeddings_documents_1
+      await client.index('INDEX_NAME').addDocuments([
+        {
+          'id': 0,
+          '_vectors': {
+            'EMBEDDER_NAME': [0, 0.8, -0.2]
+          },
+          'text': 'frying pan',
+        },
+        {
+          'id': 1,
+          '_vectors': {
+            'EMBEDDER_NAME': [1, -0.2, 0]
+          },
+          'text': 'baking dish',
+        },
+      ]);
+      // #enddocregion
+
+      // #docregion ai_search_user_embeddings_search_vector_filter_1
+      await client.index('INDEX_NAME').search(
+            '',
+            SearchQuery(
+              vector: [0, 1, 2],
+              filter: 'price < 10',
+              sort: ['price:asc'],
+              hybrid: HybridSearch(
+                embedder: 'EMBEDDER_NAME',
+                semanticRatio: 0.5,
+              ),
+            ),
+          );
+      // #enddocregion
+
+      // #docregion async_guide_filter_by_statuses_2
+      await client.getTasks(
+        params: TasksQuery(
+          statuses: ['failed', 'canceled'],
+        ),
+      );
+      // #enddocregion
+
+      // #docregion attributes_to_search_on_1
+      await client
+          .index('movies')
+          .search('adventure', SearchQuery(attributesToSearchOn: ['title']));
+      // #enddocregion
+
+      // #docregion basic_search_1
+      await client.index('movies').search('galaxy');
+      // #enddocregion
+
+      // #docregion basic_search_2
+      await client.index('movies').search('galxy');
+      // #enddocregion
+
+      // #docregion basic_search_3
+      await client.index('movies').search('dark knight');
+      // #enddocregion
+
+      // #docregion basic_search_4
+      await client
+          .index('movies')
+          .search('action', SearchQuery(limit: 5, offset: 10));
+      // #enddocregion
+
+      void basicSecurityAdmin() async {
+        // #docregion basic_security_tutorial_admin_1
+        final client =
+            MeiliSearchClient('MEILISEARCH_URL', 'DEFAULT_ADMIN_API_KEY');
+        await client.createIndex('medical_records', primaryKey: 'id');
+        // #enddocregion
+      }
+
+      void basicSecuritySearch() async {
+        // #docregion basic_security_tutorial_search_1
+        final client =
+            MeiliSearchClient('MEILISEARCH_URL', 'DEFAULT_SEARCH_API_KEY');
+        await client.index('medical_records').search('appointments');
+        // #enddocregion
+      }
+
+      // #docregion build_faceted_navigation_1
+      await client.index('books').search(
+            'classic',
+            SearchQuery(
+              filter: 'genres = Classics',
+              facets: ['genres', 'language', 'rating'],
+            ),
+          );
+      // #enddocregion
+
+      // #docregion build_faceted_navigation_2
+      await client.index('books').search(
+            'classic',
+            SearchQuery(
+              filter:
+                  'genres = Classics AND language = English AND rating >= 4',
+              facets: ['genres', 'language', 'rating'],
+            ),
+          );
+      // #enddocregion
+
+      // #docregion build_unified_search_bar_1
+      await client.multiSearch(MultiSearchQuery(queries: [
+        IndexSearchQuery(
+          indexUid: 'products',
+          query: 'running shoes',
+          limit: 4,
+          attributesToRetrieve: ['id', 'name', 'price', 'image_url'],
+        ),
+        IndexSearchQuery(
+          indexUid: 'articles',
+          query: 'running shoes',
+          limit: 3,
+          attributesToRetrieve: ['id', 'title', 'excerpt'],
+        ),
+        IndexSearchQuery(
+          indexUid: 'users',
+          query: 'running shoes',
+          limit: 2,
+          attributesToRetrieve: ['id', 'username', 'avatar_url'],
+        ),
+      ]));
+      // #enddocregion
+
+      // #docregion combine_filters_and_sort_1
+      await client
+          .index('movies')
+          .updateFilterableAttributes(['genres', 'release_date']);
+      await client
+          .index('movies')
+          .updateSortableAttributes(['rating', 'release_date']);
+      // #enddocregion
+
+      // #docregion combine_filters_and_sort_2
+      await client.index('movies').search(
+            '',
+            SearchQuery(
+              filter: 'genres = Action',
+              sort: ['rating:desc'],
+            ),
+          );
+      // #enddocregion
+
+      // #docregion combine_filters_and_sort_3
+      await client.index('movies').search(
+            'hero',
+            SearchQuery(
+              filter: 'genres = Action AND rating > 7.0',
+              sort: ['release_date:desc'],
+            ),
+          );
+      // #enddocregion
+
+      // #docregion combine_filters_and_sort_4
+      await client.index('restaurants').search(
+            'pizza',
+            SearchQuery(
+              filter: '_geoRadius(45.472735, 9.184019, 2000)',
+              sort: ['rating:desc'],
+            ),
+          );
+      // #enddocregion
+
+      // #docregion combine_filters_and_sort_5
+      await client.index('movies').search(
+            '',
+            SearchQuery(
+              filter: 'genres = Action',
+              sort: ['rating:desc', 'release_date:desc'],
+            ),
+          );
+      // #enddocregion
+
+      // #docregion composite_embedders_2
+      await client.index('movies').search(
+            'feel-good adventure movie',
+            SearchQuery(
+              hybrid: HybridSearch(
+                embedder: 'hybrid',
+                semanticRatio: 0.7,
+              ),
+            ),
+          );
+      // #enddocregion
+
+      // #docregion debug_search_performance_1
+      await client
+          .index('movies')
+          .search('glass', SearchQuery(showPerformanceDetails: true));
+      // #enddocregion
+
+      // #docregion debug_search_performance_2
+      await client.multiSearch(MultiSearchQuery(queries: [
+        IndexSearchQuery(
+          indexUid: 'movies',
+          query: 'glass',
+          showPerformanceDetails: true,
+        ),
+        IndexSearchQuery(
+          indexUid: 'actors',
+          query: 'samuel',
+          showPerformanceDetails: true,
+        ),
+      ]));
+      // #enddocregion
+
+      // #docregion delete_documents_at_scale_1
+      await client
+          .index('listings')
+          .updateFilterableAttributes(['status', 'expires_at']);
+      // #enddocregion
+
+      // #docregion delete_documents_at_scale_2
+      await client.index('products').deleteDocuments(
+            DeleteDocumentsQuery(
+              filter: "status = 'archived'",
+            ),
+          );
+      // #enddocregion
+
+      // #docregion delete_documents_at_scale_3
+      await client.index('products').deleteDocuments(
+            DeleteDocumentsQuery(
+              ids: ['id1', 'id2', 'id3', 'id4', 'id5'],
+            ),
+          );
+      // #enddocregion
+
+      // #docregion distinct_attribute_guide_filterable_1
+      await client
+          .index('products')
+          .updateFilterableAttributes(['product_id', 'sku', 'url']);
+      // #enddocregion
+
+      // #docregion document_relations_1
+      await client.index('actors').addDocuments([
+        {'id': 1, 'name': 'Tom Hanks', 'born': 1956},
+        {'id': 2, 'name': 'Robin Wright', 'born': 1966},
+        {'id': 3, 'name': 'Gary Sinise', 'born': 1955},
+      ]);
+      // #enddocregion
+
+      // #docregion document_relations_3
+      await client.index('movies').addDocuments([
+        {
+          'id': 1,
+          'title': 'Forrest Gump',
+          'actors': [1, 2, 3]
+        },
+        {
+          'id': 2,
+          'title': 'Cast Away',
+          'actors': [1]
+        },
+      ]);
+      // #enddocregion
+
+      // #docregion document_relations_4
+      await client.index('movies').search('forrest');
+      // #enddocregion
+
+      // #docregion export_data_1
+      await client.export(
+        ExportQuery(
+          url: 'https://destination-instance.example.com',
+          apiKey: 'destination-api-key',
+        ),
+      );
+      // #enddocregion
+
+      void federatedAddDocuments() async {
+        // #docregion federated_search_add_documents_1
+        // import 'dart:io';
+        final json = await File('crm-profiles.json').readAsString();
+        await client.index('profiles').addDocumentsJson(json);
+        // #enddocregion
+      }
+
+      // #docregion federated_search_filterable_attributes_1
+      await client
+          .index('profiles')
+          .updateFilterableAttributes(['client_name']);
+      // #enddocregion
+
+      // #docregion filter_by_geo_bounding_box_1
+      await client.index('restaurants').search(
+            '',
+            SearchQuery(
+              filter:
+                  '_geoBoundingBox([45.494181, 9.214024], [45.449484, 9.179175]) AND type = pizza',
+            ),
+          );
+      // #enddocregion
+
+      // #docregion filter_by_geo_polygon_1
+      await client.index('restaurants').search(
+            '',
+            SearchQuery(
+              filter:
+                  '_geoPolygon([45.490, 9.170], [45.490, 9.210], [45.450, 9.190])',
+            ),
+          );
+      // #enddocregion
+
+      // #docregion filter_by_geo_polygon_2
+      await client.index('restaurants').search(
+            '',
+            SearchQuery(
+              filter:
+                  '_geoPolygon([45.495, 9.175], [45.495, 9.205], [45.475, 9.215], [45.450, 9.195], [45.460, 9.165])',
+            ),
+          );
+      // #enddocregion
+
+      // #docregion filter_by_geo_polygon_3
+      await client.index('restaurants').search(
+            '',
+            SearchQuery(
+              filter:
+                  '_geoPolygon([45.490, 9.170], [45.490, 9.210], [45.450, 9.190]) AND type = pizza',
+            ),
+          );
+      // #enddocregion
+
+      // #docregion filter_by_geo_polygon_4
+      await client.index('restaurants').search(
+            '',
+            SearchQuery(
+              filter:
+                  '_geoPolygon([45.490, 9.170], [45.490, 9.210], [45.450, 9.190]) AND _geoRadius(45.472735, 9.184019, 1000)',
+            ),
+          );
+      // #enddocregion
+
+      // #docregion geosearch_guide_filter_settings_2
+      await client
+          .index('neighborhoods')
+          .updateFilterableAttributes(['_geojson']);
+      // #enddocregion
+
+      // #docregion get_documents_post_with_filter_1
+      await client.index('movies').getDocuments(
+            params: DocumentsQuery(
+              filter: 'genres = Action AND rating > 8',
+            ),
+          );
+      // #enddocregion
+
+      // #docregion get_network_1
+      await client.getNetwork();
+      // #enddocregion
+
+      // #docregion good_practices_settings_1
+      await client
+          .index('movies')
+          .updateSearchableAttributes(['title', 'overview']);
+      await client
+          .index('movies')
+          .updateFilterableAttributes(['genre', 'release_year']);
+      await client
+          .index('movies')
+          .updateSortableAttributes(['release_year', 'rating']);
+      // #enddocregion
+
+      // #docregion handle_large_facet_cardinality_1
+      await client
+          .index('products')
+          .updateFaceting(Faceting(maxValuesPerFacet: 200));
+      // #enddocregion
+
+      // #docregion handle_large_facet_cardinality_2
+      await client.index('products').facetSearch(
+            FacetSearchQuery(
+              facetName: 'brand',
+              facetQuery: 'ni',
+            ),
+          );
+      // #enddocregion
+
+      // #docregion handle_large_facet_cardinality_3
+      await client.index('products').facetSearch(
+            FacetSearchQuery(
+              facetName: 'brand',
+              facetQuery: 'ni',
+              q: 'running shoes',
+            ),
+          );
+      // #enddocregion
+
+      // #docregion handle_large_facet_cardinality_4
+      await client.index('products').facetSearch(
+            FacetSearchQuery(
+              facetName: 'brand',
+              facetQuery: 'ni',
+              q: 'running shoes',
+              filter: 'price < 200',
+            ),
+          );
+      // #enddocregion
+
+      // #docregion handle_large_facet_cardinality_5
+      await client.index('products').updateFaceting(
+            Faceting(
+              sortFacetValuesBy: {
+                'brand': FacetingSortTypes.count,
+              },
+            ),
+          );
+      // #enddocregion
+
+      // #docregion highlight_search_results_1
+      await client.index('movies').search(
+            'knight',
+            SearchQuery(attributesToHighlight: ['title', 'overview']),
+          );
+      // #enddocregion
+
+      // #docregion highlight_search_results_2
+      await client
+          .index('movies')
+          .search('knight', SearchQuery(attributesToHighlight: ['*']));
+      // #enddocregion
+
+      // #docregion highlight_search_results_3
+      await client.index('movies').search(
+            'knight',
+            SearchQuery(
+              attributesToHighlight: ['title'],
+              highlightPreTag: '<strong class="highlight">',
+              highlightPostTag: '</strong>',
+            ),
+          );
+      // #enddocregion
+
+      // #docregion highlight_search_results_4
+      await client.index('movies').search(
+            'battle',
+            SearchQuery(
+              attributesToCrop: ['overview'],
+              cropLength: 20,
+            ),
+          );
+      // #enddocregion
+
+      // #docregion highlight_search_results_5
+      await client.index('movies').search(
+            'mystery',
+            SearchQuery(attributesToCrop: ['overview:40', 'tagline:10']),
+          );
+      // #enddocregion
+
+      // #docregion highlight_search_results_6
+      await client.index('movies').search(
+            'mystery',
+            SearchQuery(
+              attributesToCrop: ['overview'],
+              cropMarker: ' [...]',
+            ),
+          );
+      // #enddocregion
+
+      // #docregion highlight_search_results_7
+      await client.index('movies').search(
+            'space adventure',
+            SearchQuery(
+              attributesToHighlight: ['title', 'overview'],
+              attributesToCrop: ['overview'],
+              cropLength: 25,
+              highlightPreTag: '<mark>',
+              highlightPostTag: '</mark>',
+              cropMarker: '...',
+            ),
+          );
+      // #enddocregion
+
+      // #docregion image_search_multimodal_search_text_1
+      await client.index('INDEX_NAME').search(
+            'a mountain sunset with snow',
+            SearchQuery(
+              hybrid: HybridSearch(
+                embedder: 'MULTIMODAL_EMBEDDER_NAME',
+                semanticRatio: 0.5,
+              ),
+            ),
+          );
+      // #enddocregion
+
+      void userEmbeddingsSearch() async {
+        // ignore: non_constant_identifier_names
+        final VECTORIZED_QUERY = [0.1, 0.2, 0.3];
+        // #docregion image_search_user_embeddings_search_1
+        await client.index('INDEX_NAME').search(
+              '',
+              SearchQuery(
+                vector: VECTORIZED_QUERY,
+                hybrid: HybridSearch(
+                  embedder: 'EMBEDDER_NAME',
+                  semanticRatio: 0.5,
+                ),
+              ),
+            );
+        // #enddocregion
+
+        // #docregion image_search_user_embeddings_search_q_1
+        await client.index('INDEX_NAME').search(
+              'QUERY',
+              SearchQuery(
+                vector: VECTORIZED_QUERY,
+                hybrid: HybridSearch(
+                  embedder: 'EMBEDDER_NAME',
+                  semanticRatio: 0.5,
+                ),
+              ),
+            );
+        // #enddocregion
+      }
+
+      // #docregion import_large_datasets_1
+      await client
+          .index('products')
+          .updateSearchableAttributes(['title', 'description']);
+      await client
+          .index('products')
+          .updateFilterableAttributes(['category', 'price']);
+      await client
+          .index('products')
+          .updateSortableAttributes(['price', 'created_at']);
+      // #enddocregion
+
+      void importLargeDatasets() async {
+        // #docregion import_large_datasets_2
+        // import 'dart:io';
+        final ndjson = await File('products.ndjson').readAsString();
+        await client.index('products').addDocumentsNdjson(ndjson);
+        // #enddocregion
+      }
+
+      // #docregion import_large_datasets_3
+      await client.getTasks(
+        params: TasksQuery(
+          indexUids: ['products'],
+          statuses: ['enqueued', 'processing'],
+        ),
+      );
+      // #enddocregion
+
+      // #docregion indexing_getting_started_search_1
+      await client.index('movies').search('wonder');
+      // #enddocregion
+
+      // #docregion manage_api_keys_1
+      await client.createKey(
+        description: 'Search-only key for products index',
+        actions: ['search'],
+        indexes: ['products'],
+        expiresAt: DateTime.utc(2030, 12, 31),
+      );
+      // #enddocregion
+
+      // #docregion manage_api_keys_2
+      await client.createKey(
+        description: 'Documents admin for products and reviews',
+        actions: ['documents.add', 'documents.get', 'documents.delete'],
+        indexes: ['products', 'reviews'],
+      );
+      // #enddocregion
+
+      // #docregion manage_api_keys_3
+      await client.createKey(
+        description: 'Rotating search key - Q1 2030',
+        actions: ['search'],
+        indexes: ['*'],
+        expiresAt: DateTime.utc(2030, 4, 1),
+      );
+      // #enddocregion
+
+      // #docregion meilisearch_importer_1
+      await client.index('products').getStats();
+      // #enddocregion
+
+      // #docregion meilisearch_importer_2
+      await client.index('products').search('test');
+      // #enddocregion
+
+      // #docregion migration_filterable_sortable_settings_1
+      await client
+          .index('INDEX_NAME')
+          .updateFilterableAttributes(['category', 'price', 'status', '_geo']);
+      await client
+          .index('INDEX_NAME')
+          .updateSortableAttributes(['price', 'created_at', '_geo']);
+      // #enddocregion
+
+      // #docregion multiple_embedders_3
+      await client.index('products').search(
+            'comfortable running shoes',
+            SearchQuery(
+              hybrid: HybridSearch(
+                embedder: 'text',
+                semanticRatio: 0.5,
+              ),
+            ),
+          );
+      // #enddocregion
+
+      // #docregion performance_tuning_2
+      await client.index('products').updateTypoTolerance(
+            TypoTolerance(
+              minWordSizeForTypos: MinWordSizeForTypos(
+                oneTypo: 6,
+                twoTypos: 12,
+              ),
+            ),
+          );
+      // #enddocregion
+
+      // #docregion performance_tuning_3
+      await client.index('products').updateTypoTolerance(
+            TypoTolerance(
+              disableOnAttributes: ['sku', 'product_code'],
+            ),
+          );
+      // #enddocregion
+
+      // #docregion phrase_search_1
+      await client.index('movies').search('"star wars" "empire strikes"');
+      // #enddocregion
+
+      // #docregion placeholder_search_1
+      await client.index('movies').search('');
+      // #enddocregion
+
+      // #docregion placeholder_search_2
+      await client.index('movies').search(
+            '',
+            SearchQuery(
+              filter: 'genres = Action',
+              sort: ['rating:desc'],
+            ),
+          );
+      // #enddocregion
+
+      // #docregion placeholder_search_3
+      await client
+          .index('movies')
+          .search('', SearchQuery(facets: ['genres', 'release_year']));
+      // #enddocregion
+
+      // #docregion placeholder_search_4
+      await client
+          .index('movies')
+          .search('', SearchQuery(limit: 20, offset: 40));
+      // #enddocregion
+
+      // #docregion ranking_score_1
+      await client
+          .index('movies')
+          .search('batman dark knight', SearchQuery(showRankingScore: true));
+      // #enddocregion
+
+      // #docregion ranking_score_2
+      await client.index('movies').search(
+            'batman dark knight',
+            SearchQuery(
+              showRankingScore: true,
+              showRankingScoreDetails: true,
+            ),
+          );
+      // #enddocregion
+
+      // #docregion recommendations_2
+      await client.index('movies').search(
+            'batman',
+            SearchQuery(
+              hybrid: HybridSearch(
+                embedder: 'movies-text',
+                semanticRatio: 0.5,
+              ),
+            ),
+          );
+      // #enddocregion
+
+      // #docregion search_and_filter_together_1
+      await client
+          .index('products')
+          .updateFilterableAttributes(['category', 'brand', 'price']);
+      await client.index('products').updateSortableAttributes(['price']);
+      // #enddocregion
+
+      // #docregion search_parameter_guide_vector_1
+      await client.index('INDEX_NAME').search(
+            '',
+            SearchQuery(
+              vector: [0, 1, 2],
+              hybrid: HybridSearch(
+                embedder: 'EMBEDDER_NAME',
+                semanticRatio: 0.5,
+              ),
+            ),
+          );
+      // #enddocregion
+
+      // #docregion search_rules_guide_search_1
+      await client.index('support').search('invoice settings');
+      // #enddocregion
+
+      // #docregion search_with_different_filters_1
+      await client.multiSearch(MultiSearchQuery(queries: [
+        IndexSearchQuery(
+          indexUid: 'products',
+          query: 'keyboard',
+          filter: 'category = electronics AND in_stock = true',
+          sort: ['price:asc'],
+          limit: 5,
+        ),
+        IndexSearchQuery(
+          indexUid: 'articles',
+          query: 'keyboard',
+          filter: 'published_at > 1704067200',
+          limit: 3,
+        ),
+        IndexSearchQuery(
+          indexUid: 'users',
+          query: 'keyboard',
+          limit: 3,
+        ),
+      ]));
+      // #enddocregion
+
+      // #docregion search_with_different_filters_3
+      await client
+          .index('products')
+          .updateFilterableAttributes(['category', 'price', 'in_stock']);
+      await client.index('products').updateSortableAttributes(['price']);
+      // #enddocregion
+
+      // #docregion search_with_different_filters_4
+      await client
+          .index('articles')
+          .updateFilterableAttributes(['published_at', 'topic']);
+      // #enddocregion
+
+      // #docregion search_with_snippets_1
+      await client.index('movies').search(
+            'american hero',
+            SearchQuery(attributesToHighlight: ['title', 'overview']),
+          );
+      // #enddocregion
+
+      // #docregion search_with_snippets_2
+      await client.index('movies').search(
+            'american hero',
+            SearchQuery(
+              attributesToHighlight: ['title', 'overview'],
+              highlightPreTag: '<mark>',
+              highlightPostTag: '</mark>',
+            ),
+          );
+      // #enddocregion
+
+      // #docregion search_with_snippets_3
+      await client.index('movies').search(
+            'romance',
+            SearchQuery(
+              attributesToCrop: ['overview'],
+              cropLength: 20,
+            ),
+          );
+      // #enddocregion
+
+      // #docregion search_with_snippets_4
+      await client.index('movies').search(
+            'adventure',
+            SearchQuery(attributesToCrop: ['overview:30', 'tagline:10']),
+          );
+      // #enddocregion
+
+      // #docregion search_with_snippets_5
+      await client.index('movies').search(
+            'space adventure',
+            SearchQuery(
+              attributesToHighlight: ['title', 'overview'],
+              attributesToCrop: ['overview'],
+              cropLength: 30,
+              highlightPreTag: '<mark>',
+              highlightPostTag: '</mark>',
+            ),
+          );
+      // #enddocregion
+
+      // #docregion sharding_add_remote_1
+      await client.updateNetwork(
+        UpdateNetworkOptions(
+          remotes: {
+            'ms-03': Remote(
+              url: 'http://ms-03.example.com:7703',
+              searchApiKey: 'SEARCH_KEY_03',
+              writeApiKey: 'WRITE_KEY_03',
+            ),
+          },
+          shards: {
+            'shard-a': Shard(addRemotes: ['ms-03']),
+          },
+        ),
+      );
+      // #enddocregion
+
+      // #docregion sharding_remove_remote_1
+      await client.removeRemotesFromShard('shard-a', ['ms-03']);
+      // #enddocregion
+
+      // #docregion sharding_replication_shards_1
+      await client.updateNetwork(
+        UpdateNetworkOptions(
+          shards: {
+            'shard-a': Shard(remotes: ['ms-00', 'ms-01']),
+            'shard-b': Shard(remotes: ['ms-01', 'ms-02']),
+            'shard-c': Shard(remotes: ['ms-02', 'ms-00']),
+          },
+        ),
+      );
+      // #enddocregion
+
+      // #docregion sharding_search_by_shard_1
+      await client
+          .index('movies')
+          .search('batman', SearchQuery(filter: '_shard = "shard-a"'));
+      // #enddocregion
+
+      // #docregion sharding_setup_network_1
+      await client.updateNetwork(
+        UpdateNetworkOptions(
+          leader: 'ms-00',
+          self: 'ms-00',
+          remotes: {
+            'ms-00': Remote(
+              url: 'http://ms-00.example.com:7700',
+              searchApiKey: 'SEARCH_KEY_00',
+              writeApiKey: 'WRITE_KEY_00',
+            ),
+            'ms-01': Remote(
+              url: 'http://ms-01.example.com:7701',
+              searchApiKey: 'SEARCH_KEY_01',
+              writeApiKey: 'WRITE_KEY_01',
+            ),
+            'ms-02': Remote(
+              url: 'http://ms-02.example.com:7702',
+              searchApiKey: 'SEARCH_KEY_02',
+              writeApiKey: 'WRITE_KEY_02',
+            ),
+          },
+          shards: {
+            'shard-a': Shard(remotes: ['ms-00']),
+            'shard-b': Shard(remotes: ['ms-01']),
+            'shard-c': Shard(remotes: ['ms-02']),
+          },
+        ),
+      );
+      // #enddocregion
+
+      // #docregion sharding_update_shards_1
+      await client.updateNetwork(
+        UpdateNetworkOptions(
+          shards: {
+            'shard-a': Shard(remotes: ['ms-00', 'ms-01', 'ms-03']),
+            'shard-b': Shard(remotes: ['ms-01', 'ms-02']),
+            'shard-c': Shard(remotes: ['ms-02', 'ms-03']),
+          },
+        ),
+      );
+      // #enddocregion
+
+      // #docregion sort_by_geo_point_1
+      await client.index('restaurants').search(
+            '',
+            SearchQuery(
+              filter: '_geoRadius(45.472735, 9.184019, 5000)',
+              sort: ['_geoPoint(45.472735, 9.184019):asc'],
+            ),
+          );
+      // #enddocregion
+
+      void tenantTokenNoSdk() async {
+        // #docregion tenant_token_guide_search_no_sdk_1
+        final client = MeiliSearchClient('MEILISEARCH_URL', 'TENANT_TOKEN');
+        await client.index('patient_medical_records').search('');
+        // #enddocregion
+      }
+
+      // #docregion update_faceting_settings_max_values_per_facet_1
+      await client
+          .index('books')
+          .updateFaceting(Faceting(maxValuesPerFacet: 20));
+      // #enddocregion
+
+      void updatingGuideVersion() async {
+        // #docregion updating_guide_check_version_new_authorization_header
+        final client =
+            MeiliSearchClient('http://<your-domain-name>', 'API_KEY');
+        await client.getVersion();
+        // #enddocregion
+      }
+
+      // #docregion updating_guide_create_dump
+      await client.createDump();
+      // #enddocregion
+
+      // #docregion use_geojson_format_1
+      await client.index('neighborhoods').search(
+            '',
+            SearchQuery(filter: '_geoRadius(45.4700, 9.1880, 1000)'),
+          );
+      // #enddocregion
+
+      // #docregion use_matching_strategy_1
+      await client.index('movies').search(
+            'batman dark knight',
+            SearchQuery(matchingStrategy: MatchingStrategy.last),
+          );
+      // #enddocregion
+
+      // #docregion use_matching_strategy_2
+      await client.index('movies').search(
+            'batman dark knight',
+            SearchQuery(matchingStrategy: MatchingStrategy.all),
+          );
       // #enddocregion
     });
 
@@ -669,7 +1662,7 @@ void main() {
 
     final json = await File('movies.json').readAsString();
 
-    await client.index('movies').addDocumentsJson(json);
+    await client.index('movies').addDocumentsJson(json, primaryKey: 'id');
     // #enddocregion
 */
 }

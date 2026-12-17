@@ -520,7 +520,7 @@ void main() {
   test('code samples', () async {
     // #docregion faceted_search_update_settings_1
     await client
-        .index('movie_ratings')
+        .index('books')
         .updateFilterableAttributes(['genres', 'rating', 'language']);
     // #enddocregion
 

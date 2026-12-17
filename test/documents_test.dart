@@ -591,13 +591,14 @@ void main() {
       await client.index('movies').getDocuments(
             params: DocumentsQuery(
               limit: 2,
-              filter: Meili.attr('genres').eq('action'.toMeiliValue()),
+              filterExpression:
+                  Meili.attr('genres').eq('action'.toMeiliValue()),
             ),
           );
       // #enddocregion
 
       // #docregion get_documents_post_1
-      await client.index('movies').getDocuments(
+      await client.index('books').getDocuments(
             params: DocumentsQuery(
               filterExpression: Meili.and([
                 'language'.toMeiliAttribute().eq('English'.toMeiliValue()),
