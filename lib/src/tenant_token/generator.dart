@@ -11,7 +11,8 @@ int? _getTimestamp(DateTime? time) {
   if (!time.isUtc) throw const NotUTCException();
   if (time.isBefore(now)) throw ExpiredSignatureException();
 
-  return time.millisecondsSinceEpoch;
+  // JWT `exp` is in seconds
+  return time.millisecondsSinceEpoch ~/ 1000;
 }
 
 Uint8List _sign(String secretKey, String msg) {

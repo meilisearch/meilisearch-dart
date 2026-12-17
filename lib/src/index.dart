@@ -695,11 +695,11 @@ class MeiliSearchIndex {
         (k, v) => MapEntry(k, Embedder.fromMap(v as Map<String, Object?>)));
   }
 
-  /// Update the embedders settings. Overwrite the old settings.
+  /// Update the embedders settings. Embedders not provided are left unchanged.
   @RequiredMeiliServerVersion('1.6.0')
   Future<Task> updateEmbedders(Map<String, Embedder>? embedders) async {
     return await _getTask(
-      http.putMethod(
+      http.patchMethod(
         '/indexes/$uid/settings/embedders',
         data: embedders?.map((k, v) => MapEntry(k, v.toMap())),
       ),

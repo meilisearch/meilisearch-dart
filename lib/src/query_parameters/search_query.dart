@@ -71,7 +71,7 @@ class SearchQuery extends Queryable {
       'limit': limit,
       'page': page,
       'hitsPerPage': hitsPerPage,
-      'filter': filter ?? filterExpression?.transform(),
+      'filter': Queryable.buildFilter(filter, filterExpression),
       'sort': sort,
       'facets': facets,
       'attributesToRetrieve': attributesToRetrieve,

@@ -30,6 +30,7 @@ class Key {
     final createdAtRaw = json["createdAt"];
     final updatedAtRaw = json["updatedAt"];
     return Key(
+      name: json["name"] as String?,
       description: json["description"] as String?,
       key: json["key"] as String? ?? "",
       uid: json["uid"] as String?,
