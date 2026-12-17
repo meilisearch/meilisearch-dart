@@ -514,7 +514,7 @@ void main() {
         'genres',
         'director',
         'release_date',
-        'ratings',
+        'rating',
       ]);
       // #enddocregion
 
@@ -849,7 +849,7 @@ void main() {
       // #docregion combine_filters_and_sort_1
       await client.index('movies').updateSettings(
             IndexSettings(
-              filterableAttributes: ['genres', 'release_date'],
+              filterableAttributes: ['genres', 'release_date', 'rating'],
               sortableAttributes: ['rating', 'release_date'],
             ),
           );
