@@ -82,6 +82,43 @@ void main() {
       );
     });
 
+    test('Update the settings keeps the settings not provided', () async {
+      await index.updateEmbedders({
+        'default': UserProvidedEmbedder(dimensions: 3)
+      }).waitFor(client: client);
+      await index.updateDisplayedAttributes(['name']).waitFor(client: client);
+
+      await index
+          .updateSettings(IndexSettings(stopWords: ['the']))
+          .waitFor(client: client);
+
+      final settings = await index.getSettings();
+      expect(settings.stopWords, equals(['the']));
+      expect(settings.displayedAttributes, equals(['name']));
+      expect(settings.embedders?.keys, equals(['default']));
+    });
+
+    test('Settings toMap does not send unset fields', () {
+      expect(IndexSettings(stopWords: ['the']).toMap(), {
+        'stopWords': ['the'],
+      });
+    });
+
+    group('Embedders', () {
+      test('Update keeps the embedders not provided', () async {
+        await index.updateEmbedders({
+          'first': UserProvidedEmbedder(dimensions: 3)
+        }).waitFor(client: client);
+        final task = await index.updateEmbedders({
+          'second': UserProvidedEmbedder(dimensions: 3)
+        }).waitFor(client: client);
+
+        expect(task.status, 'succeeded');
+        final embedders = await index.getEmbedders();
+        expect(embedders?.keys, unorderedEquals(['first', 'second']));
+      });
+    });
+
     test('Reseting the settings', () async {
       await index
           .updateDisplayedAttributes(['displayName']).waitFor(client: client);
@@ -354,11 +391,40 @@ void main() {
 
         expect(
           afterUpdateFromSettings?.toMap(),
-          equals(toUpdate.toMap()),
+          equals(afterUpdate.toMap()),
         );
         expect(
           afterUpdate.toMap(),
-          equals(toUpdate.toMap()),
+          containsPair('enabled', toUpdate.enabled),
+        );
+        expect(afterUpdate.disableOnWords, toUpdate.disableOnWords);
+        expect(afterUpdate.disableOnAttributes, toUpdate.disableOnAttributes);
+        expect(afterUpdate.minWordSizeForTypos?.toMap(),
+            toUpdate.minWordSizeForTypos?.toMap());
+      });
+
+      test("Partial update keeps the fields not provided", () async {
+        await doUpdate();
+        await index
+            .updateTypoTolerance(TypoTolerance(disableOnWords: ['foo']))
+            .waitFor(client: client);
+
+        final afterUpdate = await index.getTypoTolerance();
+        expect(afterUpdate.enabled, isFalse);
+        expect(afterUpdate.disableOnWords, ['foo']);
+        expect(afterUpdate.disableOnAttributes, ['attribute', 'hello']);
+        expect(afterUpdate.minWordSizeForTypos?.oneTypo, 4);
+        expect(afterUpdate.minWordSizeForTypos?.twoTypos, 10);
+      });
+
+      test("toMap does not send unset fields", () {
+        expect(TypoTolerance(enabled: false).toMap(), {'enabled': false});
+        expect(
+          TypoTolerance(minWordSizeForTypos: MinWordSizeForTypos(oneTypo: 4))
+              .toMap(),
+          {
+            'minWordSizeForTypos': {'oneTypo': 4},
+          },
         );
       });
 
@@ -372,14 +438,15 @@ void main() {
         final afterReset = await index.getTypoTolerance();
         final afterResetFromSettings =
             await index.getSettings().then((value) => value.typoTolerance);
-        expect(
-          afterReset.toMap(),
-          equals(TypoTolerance().toMap()),
-        );
-        expect(
-          afterResetFromSettings?.toMap(),
-          equals(TypoTolerance().toMap()),
-        );
+        final defaults = {
+          'enabled': true,
+          'disableOnAttributes': <String>[],
+          'disableOnWords': <String>[],
+          'disableOnNumbers': false,
+          'minWordSizeForTypos': {'oneTypo': 5, 'twoTypos': 9},
+        };
+        expect(afterReset.toMap(), equals(defaults));
+        expect(afterResetFromSettings?.toMap(), equals(defaults));
       });
     });
 

@@ -26,7 +26,7 @@ class DeleteDocumentsQuery extends Queryable {
   @override
   Map<String, Object?> buildMap() {
     return {
-      'filter': filter ?? filterExpression?.transform(),
+      'filter': Queryable.buildFilter(filter, filterExpression),
     };
   }
 }
