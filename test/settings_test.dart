@@ -117,6 +117,74 @@ void main() {
         final embedders = await index.getEmbedders();
         expect(embedders?.keys, unorderedEquals(['first', 'second']));
       });
+
+      test('Partial update keeps the fields not provided', () async {
+        await index.updateEmbedders({
+          'default': UserProvidedEmbedder(dimensions: 3, binaryQuantized: true)
+        }).waitFor(client: client);
+        await index.updateEmbedders({
+          'openAi': OpenAiEmbedder(
+            apiKey: 'fake-key',
+            model: 'text-embedding-3-small',
+            documentTemplate: 'A book titled {{doc.title}}',
+          )
+        }).waitFor(client: client);
+
+        final distribution = DistributionShift(mean: 0.7, sigma: 0.3);
+        final task = await index.updateEmbedders({
+          'default': UserProvidedEmbedder(
+            dimensions: 3,
+            distribution: distribution,
+          ),
+          'openAi': OpenAiEmbedder(distribution: distribution),
+        }).waitFor(client: client);
+
+        expect(task.status, 'succeeded');
+        final embedders = await index.getEmbedders();
+        final userProvided = embedders?['default'] as UserProvidedEmbedder;
+        expect(userProvided.binaryQuantized, isTrue);
+        expect(userProvided.distribution?.toMap(), distribution.toMap());
+        final openAi = embedders?['openAi'] as OpenAiEmbedder;
+        expect(openAi.documentTemplate, 'A book titled {{doc.title}}');
+        expect(openAi.apiKey, isNotNull);
+        expect(openAi.distribution?.toMap(), distribution.toMap());
+      });
+
+      test('toMap does not send unset fields', () {
+        expect(OpenAiEmbedder(apiKey: 'key').toMap(), {
+          'source': 'openAi',
+          'apiKey': 'key',
+        });
+        expect(HuggingFaceEmbedder(model: 'model', revision: 'main').toMap(), {
+          'source': 'huggingFace',
+          'model': 'model',
+          'revision': 'main',
+        });
+        expect(UserProvidedEmbedder(dimensions: 3).toMap(), {
+          'source': 'userProvided',
+          'dimensions': 3,
+        });
+        expect(
+          RestEmbedder(url: 'http://localhost', request: {}, response: {})
+              .toMap(),
+          {
+            'source': 'rest',
+            'url': 'http://localhost',
+            'request': <String, Object?>{},
+            'response': <String, Object?>{},
+          },
+        );
+        expect(OllamaEmbedder(model: 'model').toMap(), {
+          'source': 'ollama',
+          'model': 'model',
+        });
+      });
+
+      test('HuggingFaceEmbedder fromMap reads the revision', () {
+        final embedder = HuggingFaceEmbedder.fromMap(
+            {'source': 'huggingFace', 'revision': 'main'});
+        expect(embedder.revision, 'main');
+      });
     });
 
     test('Reseting the settings', () async {
