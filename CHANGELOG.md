@@ -1,5 +1,13 @@
 [comment]: <> (All notable changes to this project will be documented in this file.)
 
+# 0.19.2
+### Changes:
+- Fix embedder updates, which reset the embedder fields that were not set
+- Send and read the `revision` of `HuggingFaceEmbedder`
+
+### Breaking Changes:
+None
+
 # 0.19.1
 ### Changes:
 - Fix `updateEmbedders()`, which sent `PUT` instead of `PATCH`
