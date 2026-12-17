@@ -171,7 +171,7 @@ getting_started_search: |-
   await client.index('movies').search('botman');
 getting_started_check_task_status: |-
   await client.getTask(0);
-filtering_update_settings_1: "await client.index('movie_ratings').updateFilterableAttributes([\n  'genres',\n  'director',\n  'release_date',\n  'ratings',\n]);"
+filtering_update_settings_1: "await client.index('movie_ratings').updateFilterableAttributes([\n  'genres',\n  'director',\n  'release_date',\n  'rating',\n]);"
 post_dump_1: |-
   await client.createDump();
 sorting_guide_update_sortable_attributes_1: |-
@@ -249,7 +249,7 @@ basic_security_tutorial_search_1: "final client =\n    MeiliSearchClient('MEILIS
 build_faceted_navigation_1: "await client.index('books').search(\n      'classic',\n      SearchQuery(\n        filter: 'genres = Classics',\n        facets: ['genres', 'language', 'rating'],\n      ),\n    );"
 build_faceted_navigation_2: "await client.index('books').search(\n      'classic',\n      SearchQuery(\n        filter:\n            'genres = Classics AND language = English AND rating >= 4',\n        facets: ['genres', 'language', 'rating'],\n      ),\n    );"
 build_unified_search_bar_1: "await client.multiSearch(MultiSearchQuery(queries: [\n  IndexSearchQuery(\n    indexUid: 'products',\n    query: 'running shoes',\n    limit: 4,\n    attributesToRetrieve: ['id', 'name', 'price', 'image_url'],\n  ),\n  IndexSearchQuery(\n    indexUid: 'articles',\n    query: 'running shoes',\n    limit: 3,\n    attributesToRetrieve: ['id', 'title', 'excerpt'],\n  ),\n  IndexSearchQuery(\n    indexUid: 'users',\n    query: 'running shoes',\n    limit: 2,\n    attributesToRetrieve: ['id', 'username', 'avatar_url'],\n  ),\n]));"
-combine_filters_and_sort_1: "await client.index('movies').updateSettings(\n      IndexSettings(\n        filterableAttributes: ['genres', 'release_date'],\n        sortableAttributes: ['rating', 'release_date'],\n      ),\n    );"
+combine_filters_and_sort_1: "await client.index('movies').updateSettings(\n      IndexSettings(\n        filterableAttributes: ['genres', 'release_date', 'rating'],\n        sortableAttributes: ['rating', 'release_date'],\n      ),\n    );"
 combine_filters_and_sort_2: "await client.index('movies').search(\n      '',\n      SearchQuery(\n        filter: 'genres = Action',\n        sort: ['rating:desc'],\n      ),\n    );"
 combine_filters_and_sort_3: "await client.index('movies').search(\n      'hero',\n      SearchQuery(\n        filter: 'genres = Action AND rating > 7.0',\n        sort: ['release_date:desc'],\n      ),\n    );"
 combine_filters_and_sort_4: "await client.index('restaurants').search(\n      'pizza',\n      SearchQuery(\n        filter: '_geoRadius(45.472735, 9.184019, 2000)',\n        sort: ['rating:desc'],\n      ),\n    );"
