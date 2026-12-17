@@ -100,6 +100,18 @@ void main() {
             returnsNormally);
       });
 
+      test('writes the expiration in seconds', () {
+        final key = sha1RandomString();
+        final uid = sha1RandomString();
+        final expiresAt = DateTime.utc(2300, 1, 20, 10, 30, 15, 500);
+        final token =
+            generateToken(uid, searchRules, key, expiresAt: expiresAt);
+        final claims =
+            JWT.verify(token, SecretKey(key)).payload as Map<String, Object?>;
+
+        expect(claims['exp'], equals(expiresAt.millisecondsSinceEpoch ~/ 1000));
+      });
+
       test('generates a signed token without expiration', () {
         final key = sha1RandomString();
         final uid = sha1RandomString();

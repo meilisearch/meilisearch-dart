@@ -44,7 +44,7 @@ class ExportIndexOptions {
 
   Map<String, Object?> asMap() {
     return {
-      'filter': filter ?? filterExpression?.transform(),
+      'filter': Queryable.buildFilter(filter, filterExpression),
       'overrideSettings': overrideSettings,
     };
   }

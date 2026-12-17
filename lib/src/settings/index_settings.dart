@@ -12,8 +12,8 @@ class IndexSettings {
     this.filterableAttributes,
     this.distinctAttribute,
     this.sortableAttributes,
-    this.searchableAttributes = allAttributes,
-    this.displayedAttributes = allAttributes,
+    this.searchableAttributes,
+    this.displayedAttributes,
     this.typoTolerance,
     this.pagination,
     this.faceting,
@@ -67,6 +67,7 @@ class IndexSettings {
   @RequiredMeiliServerVersion('1.6.0')
   Map<String, Embedder>? embedders;
 
+  // Unset fields are not sent: `updateSettings` is a PATCH, so null would reset them.
   Map<String, Object?> toMap() => <String, Object?>{
         'synonyms': synonyms,
         'stopWords': stopWords,
@@ -82,7 +83,7 @@ class IndexSettings {
         'separatorTokens': separatorTokens,
         'nonSeparatorTokens': nonSeparatorTokens,
         'embedders': embedders?.map((k, v) => MapEntry(k, v.toMap())),
-      };
+      }..removeWhere((_, value) => value == null);
 
   factory IndexSettings.fromMap(Map<String, Object?> map) {
     final typoTolerance = map['typoTolerance'];

@@ -370,6 +370,19 @@ void main() {
           expect(doc?[ktitle], isNull);
         });
 
+        test('Fetch documents with a filter expression as filter', () async {
+          await index
+              .updateFilterableAttributes([ktag]).waitFor(client: client);
+
+          final docs = await index.getDocuments(
+            params: DocumentsQuery(
+              filter: ktag.toMeiliAttribute().eq('Tale'.toMeiliValue()),
+            ),
+          );
+
+          expect(docs.total, 2);
+        });
+
         test('Fetch documents', () async {
           await index
               .updateFilterableAttributes([ktag]).waitFor(client: client);
