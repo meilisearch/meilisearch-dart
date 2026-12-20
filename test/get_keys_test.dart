@@ -89,6 +89,22 @@ void main() {
         expect(newKey.description, equals('new desc'));
       });
 
+      test('gets the name of a key', () async {
+        final key = await client.createKey(actions: ["*"], indexes: ["*"]);
+        final updated = await client.updateKey(key.key, name: 'my-key');
+        expect(updated.name, equals('my-key'));
+
+        final fetched = await client.getKey(key.key);
+        expect(fetched.name, equals('my-key'));
+
+        final allKeys = await client.getKeys();
+        expect(
+          allKeys.results,
+          contains(
+              predicate((Key k) => k.key == key.key && k.name == 'my-key')),
+        );
+      });
+
       test('deletes a key', () async {
         final key = await client.createKey(actions: ["*"], indexes: ["*"]);
 

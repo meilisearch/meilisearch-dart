@@ -90,7 +90,7 @@ void main() {
       // #docregion async_guide_filter_by_statuses_1
       await client.getTasks(
         params: TasksQuery(
-          statuses: ['failed', 'canceled'],
+          statuses: ['failed'],
         ),
       );
       // #enddocregion

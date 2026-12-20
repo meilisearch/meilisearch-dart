@@ -82,6 +82,111 @@ void main() {
       );
     });
 
+    test('Update the settings keeps the settings not provided', () async {
+      await index.updateEmbedders({
+        'default': UserProvidedEmbedder(dimensions: 3)
+      }).waitFor(client: client);
+      await index.updateDisplayedAttributes(['name']).waitFor(client: client);
+
+      await index
+          .updateSettings(IndexSettings(stopWords: ['the']))
+          .waitFor(client: client);
+
+      final settings = await index.getSettings();
+      expect(settings.stopWords, equals(['the']));
+      expect(settings.displayedAttributes, equals(['name']));
+      expect(settings.embedders?.keys, equals(['default']));
+    });
+
+    test('Settings toMap does not send unset fields', () {
+      expect(IndexSettings(stopWords: ['the']).toMap(), {
+        'stopWords': ['the'],
+      });
+    });
+
+    group('Embedders', () {
+      test('Update keeps the embedders not provided', () async {
+        await index.updateEmbedders({
+          'first': UserProvidedEmbedder(dimensions: 3)
+        }).waitFor(client: client);
+        final task = await index.updateEmbedders({
+          'second': UserProvidedEmbedder(dimensions: 3)
+        }).waitFor(client: client);
+
+        expect(task.status, 'succeeded');
+        final embedders = await index.getEmbedders();
+        expect(embedders?.keys, unorderedEquals(['first', 'second']));
+      });
+
+      test('Partial update keeps the fields not provided', () async {
+        await index.updateEmbedders({
+          'default': UserProvidedEmbedder(dimensions: 3, binaryQuantized: true)
+        }).waitFor(client: client);
+        await index.updateEmbedders({
+          'openAi': OpenAiEmbedder(
+            apiKey: 'fake-key',
+            model: 'text-embedding-3-small',
+            documentTemplate: 'A book titled {{doc.title}}',
+          )
+        }).waitFor(client: client);
+
+        final distribution = DistributionShift(mean: 0.7, sigma: 0.3);
+        final task = await index.updateEmbedders({
+          'default': UserProvidedEmbedder(
+            dimensions: 3,
+            distribution: distribution,
+          ),
+          'openAi': OpenAiEmbedder(distribution: distribution),
+        }).waitFor(client: client);
+
+        expect(task.status, 'succeeded');
+        final embedders = await index.getEmbedders();
+        final userProvided = embedders?['default'] as UserProvidedEmbedder;
+        expect(userProvided.binaryQuantized, isTrue);
+        expect(userProvided.distribution?.toMap(), distribution.toMap());
+        final openAi = embedders?['openAi'] as OpenAiEmbedder;
+        expect(openAi.documentTemplate, 'A book titled {{doc.title}}');
+        expect(openAi.apiKey, isNotNull);
+        expect(openAi.distribution?.toMap(), distribution.toMap());
+      });
+
+      test('toMap does not send unset fields', () {
+        expect(OpenAiEmbedder(apiKey: 'key').toMap(), {
+          'source': 'openAi',
+          'apiKey': 'key',
+        });
+        expect(HuggingFaceEmbedder(model: 'model', revision: 'main').toMap(), {
+          'source': 'huggingFace',
+          'model': 'model',
+          'revision': 'main',
+        });
+        expect(UserProvidedEmbedder(dimensions: 3).toMap(), {
+          'source': 'userProvided',
+          'dimensions': 3,
+        });
+        expect(
+          RestEmbedder(url: 'http://localhost', request: {}, response: {})
+              .toMap(),
+          {
+            'source': 'rest',
+            'url': 'http://localhost',
+            'request': <String, Object?>{},
+            'response': <String, Object?>{},
+          },
+        );
+        expect(OllamaEmbedder(model: 'model').toMap(), {
+          'source': 'ollama',
+          'model': 'model',
+        });
+      });
+
+      test('HuggingFaceEmbedder fromMap reads the revision', () {
+        final embedder = HuggingFaceEmbedder.fromMap(
+            {'source': 'huggingFace', 'revision': 'main'});
+        expect(embedder.revision, 'main');
+      });
+    });
+
     test('Reseting the settings', () async {
       await index
           .updateDisplayedAttributes(['displayName']).waitFor(client: client);
@@ -354,11 +459,40 @@ void main() {
 
         expect(
           afterUpdateFromSettings?.toMap(),
-          equals(toUpdate.toMap()),
+          equals(afterUpdate.toMap()),
         );
         expect(
           afterUpdate.toMap(),
-          equals(toUpdate.toMap()),
+          containsPair('enabled', toUpdate.enabled),
+        );
+        expect(afterUpdate.disableOnWords, toUpdate.disableOnWords);
+        expect(afterUpdate.disableOnAttributes, toUpdate.disableOnAttributes);
+        expect(afterUpdate.minWordSizeForTypos?.toMap(),
+            toUpdate.minWordSizeForTypos?.toMap());
+      });
+
+      test("Partial update keeps the fields not provided", () async {
+        await doUpdate();
+        await index
+            .updateTypoTolerance(TypoTolerance(disableOnWords: ['foo']))
+            .waitFor(client: client);
+
+        final afterUpdate = await index.getTypoTolerance();
+        expect(afterUpdate.enabled, isFalse);
+        expect(afterUpdate.disableOnWords, ['foo']);
+        expect(afterUpdate.disableOnAttributes, ['attribute', 'hello']);
+        expect(afterUpdate.minWordSizeForTypos?.oneTypo, 4);
+        expect(afterUpdate.minWordSizeForTypos?.twoTypos, 10);
+      });
+
+      test("toMap does not send unset fields", () {
+        expect(TypoTolerance(enabled: false).toMap(), {'enabled': false});
+        expect(
+          TypoTolerance(minWordSizeForTypos: MinWordSizeForTypos(oneTypo: 4))
+              .toMap(),
+          {
+            'minWordSizeForTypos': {'oneTypo': 4},
+          },
         );
       });
 
@@ -372,14 +506,15 @@ void main() {
         final afterReset = await index.getTypoTolerance();
         final afterResetFromSettings =
             await index.getSettings().then((value) => value.typoTolerance);
-        expect(
-          afterReset.toMap(),
-          equals(TypoTolerance().toMap()),
-        );
-        expect(
-          afterResetFromSettings?.toMap(),
-          equals(TypoTolerance().toMap()),
-        );
+        final defaults = {
+          'enabled': true,
+          'disableOnAttributes': <String>[],
+          'disableOnWords': <String>[],
+          'disableOnNumbers': false,
+          'minWordSizeForTypos': {'oneTypo': 5, 'twoTypos': 9},
+        };
+        expect(afterReset.toMap(), equals(defaults));
+        expect(afterResetFromSettings?.toMap(), equals(defaults));
       });
     });
 
@@ -520,7 +655,7 @@ void main() {
   test('code samples', () async {
     // #docregion faceted_search_update_settings_1
     await client
-        .index('movie_ratings')
+        .index('books')
         .updateFilterableAttributes(['genres', 'rating', 'language']);
     // #enddocregion
 

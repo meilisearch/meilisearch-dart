@@ -1,29 +1,26 @@
-const _defaultOneTypo = 5;
-const _defaultTwoTypo = 9;
-
 class MinWordSizeForTypos {
   ///Customize the minimum size for a word to tolerate 1 typo.
-  int oneTypo;
+  int? oneTypo;
 
   ///Customize the minimum size for a word to tolerate 2 typo.
-  int twoTypos;
+  int? twoTypos;
 
   MinWordSizeForTypos({
-    this.oneTypo = _defaultOneTypo,
-    this.twoTypos = _defaultTwoTypo,
+    this.oneTypo,
+    this.twoTypos,
   });
 
   Map<String, dynamic> toMap() {
     return {
-      'oneTypo': oneTypo,
-      'twoTypos': twoTypos,
+      if (oneTypo != null) 'oneTypo': oneTypo,
+      if (twoTypos != null) 'twoTypos': twoTypos,
     };
   }
 
   factory MinWordSizeForTypos.fromMap(Map<String, dynamic> map) {
     return MinWordSizeForTypos(
-      oneTypo: map['oneTypo'] as int? ?? _defaultOneTypo,
-      twoTypos: map['twoTypos'] as int? ?? _defaultTwoTypo,
+      oneTypo: map['oneTypo'] as int?,
+      twoTypos: map['twoTypos'] as int?,
     );
   }
 }

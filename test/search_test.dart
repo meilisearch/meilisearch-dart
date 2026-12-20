@@ -829,9 +829,8 @@ void main() {
     // #enddocregion
 
     // #docregion faceted_search_1
-    await client
-        .index('books')
-        .search('', SearchQuery(facets: ['genres', 'rating', 'language']));
+    await client.index('books').search(
+        'classic', SearchQuery(facets: ['genres', 'rating', 'language']));
     // #enddocregion
 
     // #docregion filtering_guide_nested_1
@@ -850,8 +849,8 @@ void main() {
 
     // #docregion sorting_guide_sort_nested_1
     await client
-        .index('movie_ratings')
-        .search('thriller', SearchQuery(sort: ['rating.users:asc']));
+        .index('books')
+        .search('science fiction', SearchQuery(sort: ['rating.users:asc']));
     // #enddocregion
   }, skip: true);
 }

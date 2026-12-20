@@ -1,5 +1,26 @@
 [comment]: <> (All notable changes to this project will be documented in this file.)
 
+# 0.19.2
+### Changes:
+- Fix embedder updates, which reset the embedder fields that were not set
+- Send and read the `revision` of `HuggingFaceEmbedder`
+
+### Breaking Changes:
+None
+
+# 0.19.1
+### Changes:
+- Fix `updateEmbedders()`, which sent `PUT` instead of `PATCH`
+- Fix `updateSettings()` and `updateTypoTolerance()`, which reset the settings that were not set
+- Add `disableOnNumbers` to `TypoTolerance`
+- Fix the tenant token expiration (`exp` is now in seconds)
+- Read the key `name` in `getKey()` and `getKeys()`
+- Accept a filter expression in the `filter` of `DocumentsQuery`, `DeleteDocumentsQuery` and `ExportIndexOptions`, and serialize it in `SearchQuery`
+
+### Breaking Changes:
+- The fields of `TypoTolerance` and `MinWordSizeForTypos` are now nullable and have no default value
+- `IndexSettings.searchableAttributes` and `IndexSettings.displayedAttributes` no longer default to `['*']`
+
 # 0.19.0
 ### Changes:
 - Add [replication and sharding](https://www.meilisearch.com/docs/resources/self_hosting/sharding/overview) support

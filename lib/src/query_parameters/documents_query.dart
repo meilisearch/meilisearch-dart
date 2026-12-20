@@ -34,7 +34,7 @@ class DocumentsQuery extends Queryable {
       'limit': limit,
       'fields': fields,
       'ids': ids,
-      'filter': filter ?? filterExpression?.transform(),
+      'filter': Queryable.buildFilter(filter, filterExpression),
     };
   }
 }

@@ -370,6 +370,19 @@ void main() {
           expect(doc?[ktitle], isNull);
         });
 
+        test('Fetch documents with a filter expression as filter', () async {
+          await index
+              .updateFilterableAttributes([ktag]).waitFor(client: client);
+
+          final docs = await index.getDocuments(
+            params: DocumentsQuery(
+              filter: ktag.toMeiliAttribute().eq('Tale'.toMeiliValue()),
+            ),
+          );
+
+          expect(docs.total, 2);
+        });
+
         test('Fetch documents', () async {
           await index
               .updateFilterableAttributes([ktag]).waitFor(client: client);
@@ -597,7 +610,7 @@ void main() {
       // #enddocregion
 
       // #docregion get_documents_post_1
-      await client.index('movies').getDocuments(
+      await client.index('books').getDocuments(
             params: DocumentsQuery(
               filterExpression: Meili.and([
                 'language'.toMeiliAttribute().eq('English'.toMeiliValue()),

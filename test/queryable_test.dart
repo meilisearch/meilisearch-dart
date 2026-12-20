@@ -1,3 +1,4 @@
+import 'package:meilisearch/meilisearch.dart';
 import 'package:meilisearch/src/query_parameters/queryable.dart';
 import 'package:test/test.dart';
 
@@ -50,5 +51,18 @@ void main() {
       'myList': '1,2',
       'myInteger': 99,
     });
+  });
+
+  test('serializes a filter expression passed as filter', () {
+    final expression = Meili.attr('genres').eq('action'.toMeiliValue());
+    final expected = expression.transform();
+
+    expect(DocumentsQuery(filter: expression).buildMap()['filter'], expected);
+    expect(SearchQuery(filter: expression).buildMap()['filter'], expected);
+    expect(DeleteDocumentsQuery(filter: expression).buildMap()['filter'],
+        expected);
+    expect(ExportIndexOptions(filter: expression).asMap()['filter'], expected);
+    expect(DocumentsQuery(filter: 'a = b').buildMap()['filter'], 'a = b');
+    expect(DocumentsQuery(filter: ['a = b']).buildMap()['filter'], ['a = b']);
   });
 }

@@ -1,3 +1,5 @@
+import '../filter_builder/filter_builder_base.dart';
+
 abstract class Queryable {
   const Queryable();
 
@@ -28,6 +30,15 @@ abstract class Queryable {
     Map<String, Object?> map,
   ) {
     return (map..removeWhere(isEmptyOrNull)).cast<String, Object>();
+  }
+
+  /// Serializes a `filter` (String, List or filter expression) or a `filterExpression`.
+  static Object? buildFilter(
+    Object? filter,
+    MeiliOperatorExpressionBase? filterExpression,
+  ) {
+    if (filter is MeiliOperatorExpressionBase) return filter.transform();
+    return filter ?? filterExpression?.transform();
   }
 
   static bool isEmptyOrNull(String key, Object? value) {

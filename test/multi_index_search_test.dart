@@ -99,7 +99,7 @@ void main() {
     await client.multiSearch(MultiSearchQuery(queries: [
       IndexSearchQuery(query: 'pooh', indexUid: 'movies', limit: 5),
       IndexSearchQuery(query: 'nemo', indexUid: 'movies', limit: 5),
-      IndexSearchQuery(query: 'us', indexUid: 'movies_ratings'),
+      IndexSearchQuery(query: 'us', indexUid: 'movie_ratings'),
     ]));
     // #enddocregion
   }, skip: true);
