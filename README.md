@@ -6,12 +6,12 @@
 
 <h4 align="center">
   <a href="https://github.com/meilisearch/meilisearch">Meilisearch</a> |
-<a href="https://www.meilisearch.com/cloud?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-dart">Meilisearch Cloud</a> |
-  <a href="https://www.meilisearch.com/docs">Documentation</a> |
+  <a href="https://www.meilisearch.com/cloud?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-dart&utm_content=nav">Meilisearch Cloud</a> |
+  <a href="https://www.meilisearch.com/docs?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-dart&utm_content=nav">Documentation</a> |
   <a href="https://discord.meilisearch.com">Discord</a> |
-  <a href="https://roadmap.meilisearch.com/tabs/1-under-consideration">Roadmap</a> |
-  <a href="https://www.meilisearch.com">Website</a> |
-  <a href="https://www.meilisearch.com/docs/faq">FAQ</a>
+  <a href="https://www.meilisearch.com/roadmap">Roadmap</a> |
+  <a href="https://www.meilisearch.com/?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-dart&utm_content=nav">Website</a> |
+  <a href="https://www.meilisearch.com/docs/faq?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-dart&utm_content=nav">FAQ</a>
 </h4>
 
 <p align="center">
@@ -25,13 +25,13 @@
 
 **Meilisearch Dart** is the Meilisearch API client for Dart and Flutter developers.
 
-**Meilisearch** is an open-source search engine. [Learn more about Meilisearch.](https://github.com/meilisearch/meilisearch)
+[Meilisearch](https://www.meilisearch.com?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-dart&utm_content=intro) is a search engine for fast, relevant full-text, semantic, and hybrid search. The easiest way to get started and run it in production is [Meilisearch Cloud](https://cloud.meilisearch.com/register?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-dart&utm_content=intro): create a project and get your API credentials in minutes, with no servers to deploy, upgrade, or maintain. The engine is open source under the MIT license, so you can also self-host it.
 
 ## Table of Contents <!-- omit from toc -->
 
 - [📖 Documentation](#-documentation)
-- [⚡ Supercharge your Meilisearch experience](#-supercharge-your-meilisearch-experience)
 - [🔧 Installation](#-installation)
+- [☁️ Get a Meilisearch instance](#️-get-a-meilisearch-instance)
 - [🚀 Getting started](#-getting-started)
 - [Advanced Configuration](#advanced-configuration)
   - [Customizing the dio instance](#customizing-the-dio-instance)
@@ -42,10 +42,8 @@
 
 ## 📖 Documentation
 
-This readme contains all the documentation you need to start using this Meilisearch SDK.
-
-For general information on how to use Meilisearch—such as our API reference, tutorials, guides, and in-depth articles—refer to our [main documentation website](https://www.meilisearch.com/docs/).
-
+- [Meilisearch documentation](https://www.meilisearch.com/docs/?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-dart&utm_content=docs) — API reference, guides, [Cloud quick start](https://www.meilisearch.com/docs/getting_started/first_project?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-dart&utm_content=docs), and [Dart SDK quick start](https://www.meilisearch.com/docs/getting_started/sdks/dart?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-dart&utm_content=docs).
+- [llms.txt](https://www.meilisearch.com/docs/llms.txt) — machine-readable docs index for LLMs and coding agents.
 
 ## 🔧 Installation
 
@@ -62,11 +60,14 @@ Then open your terminal and update dart packages.
 pub get
 ```
 
-### Run Meilisearch <!-- omit in toc -->
+## ☁️ Get a Meilisearch instance
 
-⚡️ **Launch, scale, and streamline in minutes with Meilisearch Cloud**—no maintenance, no commitment, cancel anytime. [Try it free now](https://cloud.meilisearch.com/login?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-dart).
+Before using the client, you need a Meilisearch host URL and an API key:
 
-🪨  Prefer to self-host? [Download and deploy](https://www.meilisearch.com/docs/learn/self_hosted/getting_started_with_self_hosted_meilisearch?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-dart) our fast, open-source search engine on your own infrastructure.
+- **Meilisearch Cloud (recommended):** Managed Meilisearch with no servers to deploy, upgrade, or maintain, plus monitoring, search analytics, and team management. [Start a 14-day trial](https://cloud.meilisearch.com/register?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-dart&utm_content=get-started), create a project, and copy your project URL and API key from project settings.
+- **Self-hosted (MIT / Enterprise):** Run the open-source engine on your own infrastructure, or scale with Enterprise Edition. See the [local installation guide](https://www.meilisearch.com/docs/resources/self_hosting/getting_started/install_locally?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-dart&utm_content=get-started).
+
+Both options run the same engine and expose the same API, so this SDK works identically with either. You can also [migrate a self-hosted instance to Meilisearch Cloud](https://www.meilisearch.com/docs/resources/migration/migrating_cloud?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-dart&utm_content=get-started) later.
 
 ## 🚀 Getting started
 
@@ -76,7 +77,7 @@ pub get
 import 'package:meilisearch/meilisearch.dart';
 
 void main() async {
-  var client = MeiliSearchClient('http://127.0.0.1:7700', 'masterKey');
+  var client = MeiliSearchClient('https://ms-url-example.meilisearch.io', 'YOUR_API_KEY');
 
   // An index is where the documents are stored.
   var index = client.index('movies');
