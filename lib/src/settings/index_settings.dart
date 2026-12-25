@@ -17,6 +17,7 @@ class IndexSettings {
     this.typoTolerance,
     this.pagination,
     this.faceting,
+    this.searchCutoffMs,
     this.separatorTokens,
     this.nonSeparatorTokens,
     this.embedders,
@@ -63,6 +64,14 @@ class IndexSettings {
   ///Customize faceting feature.
   Faceting? faceting;
 
+  /// Maximum time in milliseconds a search can take before returning partial
+  /// results. When reading settings, `null` means the cutoff is disabled.
+  /// [toMap] omits this field when it is `null`, so updating settings with a
+  /// `null` value leaves the cutoff unchanged. Use `updateSearchCutoffMs(null)`
+  /// or `resetSearchCutoffMs()` to clear it.
+  @RequiredMeiliServerVersion('1.8.0')
+  int? searchCutoffMs;
+
   /// Set of embedders
   @RequiredMeiliServerVersion('1.6.0')
   Map<String, Embedder>? embedders;
@@ -80,6 +89,7 @@ class IndexSettings {
         'typoTolerance': typoTolerance?.toMap(),
         'pagination': pagination?.toMap(),
         'faceting': faceting?.toMap(),
+        'searchCutoffMs': searchCutoffMs,
         'separatorTokens': separatorTokens,
         'nonSeparatorTokens': nonSeparatorTokens,
         'embedders': embedders?.map((k, v) => MapEntry(k, v.toMap())),
@@ -131,6 +141,7 @@ class IndexSettings {
           : null,
       faceting:
           faceting is Map<String, Object?> ? Faceting.fromMap(faceting) : null,
+      searchCutoffMs: map['searchCutoffMs'] as int?,
       nonSeparatorTokens: nonSeparatorTokens is List<Object?>
           ? nonSeparatorTokens.cast<String>()
           : null,

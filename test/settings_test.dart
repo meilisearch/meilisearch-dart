@@ -50,6 +50,7 @@ void main() {
                   'genres': FacetingSortTypes.alpha,
                 },
               ),
+              searchCutoffMs: 150,
             ),
           )
           .waitFor(client: client);
@@ -71,6 +72,7 @@ void main() {
       expect(settings.typoTolerance?.disableOnWords, contains('prince'));
       expect(settings.typoTolerance?.minWordSizeForTypos?.oneTypo, equals(3));
       expect(settings.faceting?.maxValuesPerFacet, equals(200));
+      expect(settings.searchCutoffMs, equals(150));
       expect(
         settings.faceting?.sortFacetValuesBy,
         allOf(
@@ -647,6 +649,73 @@ void main() {
         expect(
           afterResetFromSettings?.toMap(),
           equals(defaultFaceting.toMap()),
+        );
+      });
+    });
+
+    group('Search cutoff', () {
+      test("Get", () async {
+        final initial = await index.getSearchCutoffMs();
+        final initialFromSettings =
+            await index.getSettings().then((value) => value.searchCutoffMs);
+
+        expect(initial, isNull);
+        expect(initialFromSettings, isNull);
+      });
+
+      test("Update", () async {
+        final response =
+            await index.updateSearchCutoffMs(150).waitFor(client: client);
+
+        expect(response.status, 'succeeded');
+        final afterUpdate = await index.getSearchCutoffMs();
+        final afterUpdateFromSettings =
+            await index.getSettings().then((value) => value.searchCutoffMs);
+        expect(afterUpdate, 150);
+        expect(afterUpdateFromSettings, 150);
+      });
+
+      test("Update with null", () async {
+        await index.updateSearchCutoffMs(150).waitFor(client: client);
+        final response =
+            await index.updateSearchCutoffMs(null).waitFor(client: client);
+
+        expect(response.status, 'succeeded');
+        final afterUpdate = await index.getSearchCutoffMs();
+        final afterUpdateFromSettings =
+            await index.getSettings().then((value) => value.searchCutoffMs);
+        expect(afterUpdate, isNull);
+        expect(afterUpdateFromSettings, isNull);
+      });
+
+      test("Global settings update with null preserves cutoff", () async {
+        await index.updateSearchCutoffMs(150).waitFor(client: client);
+        await index
+            .updateSettings(IndexSettings(searchCutoffMs: null))
+            .waitFor(client: client);
+
+        expect(await index.getSearchCutoffMs(), 150);
+      });
+
+      test("Reset", () async {
+        await index.updateSearchCutoffMs(150).waitFor(client: client);
+        final response =
+            await index.resetSearchCutoffMs().waitFor(client: client);
+
+        expect(response.status, 'succeeded');
+        final afterReset = await index.getSearchCutoffMs();
+        final afterResetFromSettings =
+            await index.getSettings().then((value) => value.searchCutoffMs);
+        expect(afterReset, isNull);
+        expect(afterResetFromSettings, isNull);
+      });
+
+      test("toMap does not send unset fields", () {
+        expect(IndexSettings().toMap(), isEmpty);
+        expect(IndexSettings(searchCutoffMs: null).toMap(), isEmpty);
+        expect(
+          IndexSettings(searchCutoffMs: 150).toMap(),
+          {'searchCutoffMs': 150},
         );
       });
     });
