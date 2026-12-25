@@ -881,6 +881,38 @@ class MeiliSearchIndex {
   }
 
   //
+  // Search cutoff endpoints
+  //
+
+  /// Get the search cutoff setting of the index.
+  @RequiredMeiliServerVersion('1.8.0')
+  Future<int?> getSearchCutoffMs() async {
+    final response =
+        await http.getMethod<int?>('/indexes/$uid/settings/search-cutoff-ms');
+
+    return response.data;
+  }
+
+  /// Reset the search cutoff setting of the index.
+  @RequiredMeiliServerVersion('1.8.0')
+  Future<Task> resetSearchCutoffMs() async {
+    return await _getTask(
+      http.deleteMethod('/indexes/$uid/settings/search-cutoff-ms'),
+    );
+  }
+
+  /// Update the search cutoff setting of the index.
+  @RequiredMeiliServerVersion('1.8.0')
+  Future<Task> updateSearchCutoffMs(int? searchCutoffMs) async {
+    return await _getTask(
+      http.putMethod(
+        '/indexes/$uid/settings/search-cutoff-ms',
+        data: jsonEncode(searchCutoffMs),
+      ),
+    );
+  }
+
+  //
   // Stats endponts
   //
 

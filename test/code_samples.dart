@@ -159,6 +159,18 @@ void main() {
       await client.index('books').resetFaceting();
       // #enddocregion
 
+      // #docregion get_search_cutoff_1
+      await client.index('movies').getSearchCutoffMs();
+      // #enddocregion
+
+      // #docregion update_search_cutoff_1
+      await client.index('movies').updateSearchCutoffMs(150);
+      // #enddocregion
+
+      // #docregion reset_search_cutoff_1
+      await client.index('movies').resetSearchCutoffMs();
+      // #enddocregion
+
       // #docregion get_one_index_1
       await client.getIndex('movies');
       // #enddocregion
@@ -277,6 +289,7 @@ void main() {
               ),
               pagination: Pagination(maxTotalHits: 5000),
               faceting: Faceting(maxValuesPerFacet: 200),
+              searchCutoffMs: 150,
             ),
           );
       // #enddocregion
