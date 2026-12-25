@@ -65,7 +65,10 @@ class IndexSettings {
   Faceting? faceting;
 
   /// Maximum time in milliseconds a search can take before returning partial
-  /// results. `null` disables the cutoff.
+  /// results. When reading settings, `null` means the cutoff is disabled.
+  /// [toMap] omits this field when it is `null`, so updating settings with a
+  /// `null` value leaves the cutoff unchanged. Use `updateSearchCutoffMs(null)`
+  /// or `resetSearchCutoffMs()` to clear it.
   @RequiredMeiliServerVersion('1.8.0')
   int? searchCutoffMs;
 

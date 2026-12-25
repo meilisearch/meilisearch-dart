@@ -688,6 +688,15 @@ void main() {
         expect(afterUpdateFromSettings, isNull);
       });
 
+      test("Global settings update with null preserves cutoff", () async {
+        await index.updateSearchCutoffMs(150).waitFor(client: client);
+        await index
+            .updateSettings(IndexSettings(searchCutoffMs: null))
+            .waitFor(client: client);
+
+        expect(await index.getSearchCutoffMs(), 150);
+      });
+
       test("Reset", () async {
         await index.updateSearchCutoffMs(150).waitFor(client: client);
         final response =
@@ -703,6 +712,7 @@ void main() {
 
       test("toMap does not send unset fields", () {
         expect(IndexSettings().toMap(), isEmpty);
+        expect(IndexSettings(searchCutoffMs: null).toMap(), isEmpty);
         expect(
           IndexSettings(searchCutoffMs: 150).toMap(),
           {'searchCutoffMs': 150},
