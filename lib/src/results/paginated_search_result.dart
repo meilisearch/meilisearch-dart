@@ -11,6 +11,7 @@ class PaginatedSearchResult<T> extends Searcheable<T> {
     required super.facetStats,
     required super.vector,
     required super.performanceDetails,
+    required super.metadata,
     required this.hitsPerPage,
     required this.page,
     required this.totalHits,
@@ -47,6 +48,7 @@ class PaginatedSearchResult<T> extends Searcheable<T> {
       indexUid: indexUid ?? _readIndexUid(map),
       vector: map['vector'] as List?,
       performanceDetails: _readPerformanceDetails(map),
+      metadata: _readMetadata(map),
     );
   }
 
@@ -68,6 +70,7 @@ class PaginatedSearchResult<T> extends Searcheable<T> {
       totalHits: totalHits,
       totalPages: totalPages,
       performanceDetails: performanceDetails,
+      metadata: metadata,
     );
   }
 }

@@ -12,6 +12,7 @@ class SearchResult<T> extends Searcheable<T> {
     required super.facetStats,
     required super.vector,
     required super.performanceDetails,
+    required super.metadata,
     required this.offset,
     required this.limit,
     required this.estimatedTotalHits,
@@ -43,6 +44,7 @@ class SearchResult<T> extends Searcheable<T> {
       indexUid: indexUid ?? _readIndexUid(map),
       facetStats: _readFacetStats(map),
       performanceDetails: _readPerformanceDetails(map),
+      metadata: _readMetadata(map),
     );
   }
 
@@ -63,5 +65,6 @@ class SearchResult<T> extends Searcheable<T> {
         processingTimeMs: processingTimeMs,
         query: query,
         performanceDetails: performanceDetails,
+        metadata: metadata,
       );
 }

@@ -37,6 +37,7 @@ class IndexSearchQuery extends SearchQuery {
     super.rankingScoreThreshold,
     super.showPerformanceDetails,
     super.useNetwork,
+    super.inlineRule,
   });
 
   @override
@@ -77,6 +78,7 @@ class IndexSearchQuery extends SearchQuery {
     double? rankingScoreThreshold,
     bool? showPerformanceDetails,
     bool? useNetwork,
+    Map<String, Object?>? inlineRule,
   }) =>
       IndexSearchQuery(
         query: query ?? this.query,
@@ -110,5 +112,6 @@ class IndexSearchQuery extends SearchQuery {
         showPerformanceDetails:
             showPerformanceDetails ?? this.showPerformanceDetails,
         useNetwork: useNetwork ?? this.useNetwork,
+        inlineRule: inlineRule ?? this.inlineRule,
       );
 }
