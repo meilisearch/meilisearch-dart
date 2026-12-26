@@ -37,6 +37,7 @@ class IndexSearchQuery extends SearchQuery {
     super.rankingScoreThreshold,
     super.showPerformanceDetails,
     super.useNetwork,
+    super.inlineRule,
   });
 
   @override
@@ -48,6 +49,11 @@ class IndexSearchQuery extends SearchQuery {
     };
   }
 
+  /// Returns a copy with the provided fields replaced.
+  ///
+  /// Passing `null` or omitting an argument keeps the current value, so fields
+  /// cannot be cleared with `copyWith`. Construct a new [IndexSearchQuery] to
+  /// remove a field such as [inlineRule].
   @override
   IndexSearchQuery copyWith({
     String? indexUid,
@@ -77,6 +83,7 @@ class IndexSearchQuery extends SearchQuery {
     double? rankingScoreThreshold,
     bool? showPerformanceDetails,
     bool? useNetwork,
+    Map<String, Object?>? inlineRule,
   }) =>
       IndexSearchQuery(
         query: query ?? this.query,
@@ -110,5 +117,6 @@ class IndexSearchQuery extends SearchQuery {
         showPerformanceDetails:
             showPerformanceDetails ?? this.showPerformanceDetails,
         useNetwork: useNetwork ?? this.useNetwork,
+        inlineRule: inlineRule ?? this.inlineRule,
       );
 }

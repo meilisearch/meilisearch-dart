@@ -33,6 +33,13 @@ abstract class Searcheable<T> {
   /// Performance details of the query, available when `showPerformanceDetails` is set to `true`.
   final Map<String, dynamic>? performanceDetails;
 
+  /// Query metadata, available when the `Meili-Include-Metadata: true` header
+  /// is sent with the request.
+  ///
+  /// When an inline dynamic search rule is provided, this includes
+  /// `inlineRuleConditionOutcomes`. Requires Meilisearch v1.55.0 or later.
+  final Map<String, dynamic>? metadata;
+
   const Searcheable({
     required this.src,
     required this.indexUid,
@@ -43,6 +50,7 @@ abstract class Searcheable<T> {
     required this.facetStats,
     required this.vector,
     required this.performanceDetails,
+    this.metadata,
   });
 
   static Searcheable<Map<String, dynamic>> createSearchResult(

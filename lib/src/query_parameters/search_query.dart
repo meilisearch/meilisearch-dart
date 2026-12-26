@@ -36,6 +36,15 @@ class SearchQuery extends Queryable {
   @RequiredMeiliServerVersion('1.37.0')
   final bool? useNetwork;
 
+  /// Optional dynamic search rule to preview for this query.
+  ///
+  /// Requires Meilisearch Enterprise v1.55.0 or later and the
+  /// `dynamicSearchRules` experimental feature. Send the
+  /// `Meili-Include-Metadata: true` header to receive
+  /// `metadata.inlineRuleConditionOutcomes` in the result.
+  @RequiredMeiliServerVersion('1.55.0')
+  final Map<String, Object?>? inlineRule;
+
   const SearchQuery({
     this.offset,
     this.limit,
@@ -62,6 +71,7 @@ class SearchQuery extends Queryable {
     this.vector,
     this.showPerformanceDetails,
     this.useNetwork,
+    this.inlineRule,
   });
 
   @override
@@ -91,9 +101,15 @@ class SearchQuery extends Queryable {
       'vector': vector,
       'showPerformanceDetails': showPerformanceDetails,
       'useNetwork': useNetwork,
+      'inlineRule': inlineRule,
     };
   }
 
+  /// Returns a copy with the provided fields replaced.
+  ///
+  /// Passing `null` or omitting an argument keeps the current value, so fields
+  /// cannot be cleared with `copyWith`. Construct a new [SearchQuery] to remove
+  /// a field such as [inlineRule].
   SearchQuery copyWith({
     int? offset,
     int? limit,
@@ -120,6 +136,7 @@ class SearchQuery extends Queryable {
     double? rankingScoreThreshold,
     bool? showPerformanceDetails,
     bool? useNetwork,
+    Map<String, Object?>? inlineRule,
   }) =>
       SearchQuery(
         offset: offset ?? this.offset,
@@ -151,5 +168,6 @@ class SearchQuery extends Queryable {
         showPerformanceDetails:
             showPerformanceDetails ?? this.showPerformanceDetails,
         useNetwork: useNetwork ?? this.useNetwork,
+        inlineRule: inlineRule ?? this.inlineRule,
       );
 }
