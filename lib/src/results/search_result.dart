@@ -12,7 +12,7 @@ class SearchResult<T> extends Searcheable<T> {
     required super.facetStats,
     required super.vector,
     required super.performanceDetails,
-    required super.metadata,
+    super.metadata,
     required this.offset,
     required this.limit,
     required this.estimatedTotalHits,

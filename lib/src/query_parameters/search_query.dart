@@ -105,6 +105,11 @@ class SearchQuery extends Queryable {
     };
   }
 
+  /// Returns a copy with the provided fields replaced.
+  ///
+  /// Passing `null` or omitting an argument keeps the current value, so fields
+  /// cannot be cleared with `copyWith`. Construct a new [SearchQuery] to remove
+  /// a field such as [inlineRule].
   SearchQuery copyWith({
     int? offset,
     int? limit,

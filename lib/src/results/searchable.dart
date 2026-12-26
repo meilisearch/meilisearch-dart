@@ -50,7 +50,7 @@ abstract class Searcheable<T> {
     required this.facetStats,
     required this.vector,
     required this.performanceDetails,
-    required this.metadata,
+    this.metadata,
   });
 
   static Searcheable<Map<String, dynamic>> createSearchResult(

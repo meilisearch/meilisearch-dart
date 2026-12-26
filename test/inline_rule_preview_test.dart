@@ -235,6 +235,41 @@ void main() {
       );
     });
 
+    test('result constructors keep metadata optional', () {
+      const offsetResult = SearchResult<Map<String, dynamic>>(
+        src: <String, dynamic>{},
+        indexUid: 'movies',
+        query: null,
+        hits: <Map<String, dynamic>>[],
+        facetDistribution: null,
+        facetStats: null,
+        processingTimeMs: 1,
+        vector: null,
+        performanceDetails: null,
+        offset: 0,
+        limit: 20,
+        estimatedTotalHits: 0,
+      );
+      const paginatedResult = PaginatedSearchResult<Map<String, dynamic>>(
+        src: <String, dynamic>{},
+        indexUid: 'movies',
+        query: null,
+        hits: <Map<String, dynamic>>[],
+        facetDistribution: null,
+        facetStats: null,
+        processingTimeMs: 1,
+        vector: null,
+        performanceDetails: null,
+        page: 1,
+        hitsPerPage: 20,
+        totalHits: 0,
+        totalPages: 0,
+      );
+
+      expect(offsetResult.metadata, isNull);
+      expect(paginatedResult.metadata, isNull);
+    });
+
     test('SearchResult parses and preserves metadata through map()', () {
       const metadata = <String, dynamic>{
         'queryUid': 'query-1',

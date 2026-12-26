@@ -49,6 +49,11 @@ class IndexSearchQuery extends SearchQuery {
     };
   }
 
+  /// Returns a copy with the provided fields replaced.
+  ///
+  /// Passing `null` or omitting an argument keeps the current value, so fields
+  /// cannot be cleared with `copyWith`. Construct a new [IndexSearchQuery] to
+  /// remove a field such as [inlineRule].
   @override
   IndexSearchQuery copyWith({
     String? indexUid,
